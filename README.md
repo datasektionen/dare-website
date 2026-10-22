@@ -1,7 +1,7 @@
 # dare-website
 
-Dåre's website. TanStack Start + Tailwind v4 + shadcn/ui (Base UI, Lyra, Mist)
-+ Drizzle + Postgres, with login through
+Dåre's website. TanStack Start + Tailwind v4 + shadcn/ui (Base UI, Lyra,
+Mist) + Drizzle + Postgres, with login through
 [Datasektionen SSO](https://github.com/datasektionen/sso). Runs on Bun and
 deploys to Datasektionen's Nomad cluster.
 
@@ -22,11 +22,11 @@ bun run dev              # http://localhost:2027
 a mock of SSO on <http://localhost:7003>. Clicking **Logga in** sends
 you to its login page. Enter one of the users from `dev/nyckeln.yaml`:
 
-| kth_id    | Who                                              |
-| --------- | ------------------------------------------------ |
-| `turetek` | admin (dÅrestaben, which has `$dare:admin`)      |
-| `nollan`  | regular chapter member                           |
-| `gaest`   | KTH user outside the chapter (guest)             |
+| kth_id    | Who                                         |
+| --------- | ------------------------------------------- |
+| `turetek` | admin (dÅrestaben, which has `$dare:admin`) |
+| `nollan`  | regular chapter member                      |
+| `gaest`   | KTH user outside the chapter (guest)        |
 
 To add users, group members or permissions, edit `dev/nyckeln.yaml` and run
 `docker compose restart sso`.
@@ -64,15 +64,15 @@ To add users, group members or permissions, edit `dev/nyckeln.yaml` and run
 `/dashboard` has a sidebar (a slide-out menu on phones) with one page per
 area. Pages under `src/routes/_authed/dashboard/_admin/` are for admins only.
 
-| Page | Who | What |
-| --- | --- | --- |
-| Översikt | all | Summary tiles, quick scoring and recent activity |
-| Profil | all | Account, permission, theme, log out |
-| Jäger vs Minttu | admins, judges | Score the battle, who has scored most; admins also manage judges and reset |
-| Biljettsläpp | admins | The ticket release time the landing page counts down to |
-| Puckopist | admins | The `/game` leaderboard: today's numbers, runs to review, hide/approve/remove runs, bans, saving on/off, reset |
-| Aktivitet | admins | Everything admins have changed, filterable with tabs |
-| Inställningar | admins | Switch optional features on and off (below) |
+| Page            | Who            | What                                                                                                           |
+| --------------- | -------------- | -------------------------------------------------------------------------------------------------------------- |
+| Översikt        | all            | Summary tiles, quick scoring and recent activity                                                               |
+| Profil          | all            | Account, permission, theme, log out                                                                            |
+| Jäger vs Minttu | admins, judges | Score the battle, who has scored most; admins also manage judges and reset                                     |
+| Biljettsläpp    | admins         | The ticket release time the landing page counts down to                                                        |
+| Puckopist       | admins         | The `/game` leaderboard: today's numbers, runs to review, hide/approve/remove runs, bans, saving on/off, reset |
+| Aktivitet       | admins         | Everything admins have changed, filterable with tabs                                                           |
+| Inställningar   | admins         | Switch optional features on and off (below)                                                                    |
 
 ### Features
 
@@ -81,11 +81,11 @@ Parts of the site that are only needed for a while can be switched off under
 activity log, and the server refuses changes to them. Nothing is deleted.
 Switches are stored in `site_settings` and logged in `feature_changes`.
 
-| Feature | Default | When off |
-| --- | --- | --- |
-| Biljettsläpp | on | The landing page stays, but without the countdown numbers |
-| Jäger vs Minttu | off | `/battle` redirects to the start page |
-| Puckopist | on | `/game` redirects to the start page |
+| Feature         | Default | When off                                                  |
+| --------------- | ------- | --------------------------------------------------------- |
+| Biljettsläpp    | on      | The landing page stays, but without the countdown numbers |
+| Jäger vs Minttu | off     | `/battle` redirects to the start page                     |
+| Puckopist       | on      | `/game` redirects to the start page                       |
 
 Profile pictures (avatars) come from `/api/avatar/<kthid>`, which looks them
 up in SSO's internal API (`SSO_API_URL`; SSO gets them from rfinger) and
@@ -129,7 +129,6 @@ A full-screen battle for the big screen, based on
 (images from there, in `public/battle/`). The fighters are pushed towards the
 side that's behind, and every point triggers sparks, a shockwave, screen shake
 and an impact word. The page has no controls: press **F** for fullscreen.
-
 - Admins score only from the **Jäger vs Minttu** card on `/dashboard` (made
   for phones). `/battle` itself is read-only.
 - The score is in the `battle` table, and every hit, undo and reset is logged
@@ -146,17 +145,17 @@ and an impact word. The page has no controls: press **F** for fullscreen.
 
 ## Scripts
 
-| Script                        | What it does                                    |
-| ----------------------------- | ----------------------------------------------- |
-| `dev`                         | Vite dev server on port 2027 (fails if taken)   |
-| `build` / `start`             | Production build to `.output/`, serve with Bun  |
-| `test` / `test:watch`         | Vitest                                          |
-| `check`                       | Biome lint + format (writes fixes)              |
-| `typecheck`                   | `tsc --noEmit`                                  |
-| `services:up` / `services:down` | Start / stop Postgres and the SSO mock        |
-| `db:generate`                 | Generate a SQL migration from schema changes    |
-| `db:migrate`                  | Apply pending migrations                        |
-| `db:push` / `db:studio`       | Push schema directly / open Drizzle Studio      |
+| Script                          | What it does                                   |
+| ------------------------------- | ---------------------------------------------- |
+| `dev`                           | Vite dev server on port 2027 (fails if taken)  |
+| `build` / `start`               | Production build to `.output/`, serve with Bun |
+| `test` / `test:watch`           | Vitest                                         |
+| `check`                         | Biome lint + format (writes fixes)             |
+| `typecheck`                     | `tsc --noEmit`                                 |
+| `services:up` / `services:down` | Start / stop Postgres and the SSO mock         |
+| `db:generate`                   | Generate a SQL migration from schema changes   |
+| `db:migrate`                    | Apply pending migrations                       |
+| `db:push` / `db:studio`         | Push schema directly / open Drizzle Studio     |
 
 ## Database
 
@@ -174,7 +173,6 @@ run `job.nomad.hcl` (job `dare`, namespace `default`, host
 `dåre.datasektionen.se`).
 
 One-time setup, done by D-Sys:
-
 1. **Deploy token:** add `"dare-website"` to the `default` list in
    `deploy-tokens` in [infra/github.tf](https://github.com/datasektionen/infra/blob/main/github.tf).
    This creates the repo's `NOMAD_TOKEN` secret.

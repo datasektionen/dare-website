@@ -1,4 +1,4 @@
-FROM docker.io/oven/bun:1.4-alpine AS build
+FROM docker.io/oven/bun:1.4.4-alpine AS build
 WORKDIR /app
 
 COPY package.json bun.lock ./
@@ -8,7 +8,7 @@ COPY . .
 RUN bun run build \
  && bun build scripts/migrate.ts --target=bun --outfile=.output/migrate.js
 
-FROM docker.io/oven/bun:1.4-alpine
+FROM docker.io/oven/bun:1.4.4-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 
