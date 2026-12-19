@@ -3,7 +3,7 @@ import { type CSSProperties, useState } from "react"
 import type { HouseInfo } from "@/lib/housing/board"
 import type { Field, House, Person } from "@/lib/housing/types"
 import { cn } from "@/lib/utils"
-import { chipsFor, useBoard } from "./context"
+import { chipsFor, useBoard, useWished } from "./context"
 import { Face } from "./face"
 import { type Building, unitNumber, wallOf } from "./layout"
 import { Watchers, WishBadge, YearChip } from "./person-card"
@@ -94,11 +94,7 @@ function Occupant({
     id: `person:${person.id}`,
     data: { personId: person.id },
   })
-  const spot =
-    ctx.spotlight === null ? undefined : ctx.derived.person.get(ctx.spotlight)
-  const wished =
-    ctx.spotlight !== person.id &&
-    (spot?.wants.includes(person.id) || spot?.wantedBy.includes(person.id))
+  const wished = useWished(person.id)
   const held = ctx.others.held.get(person.id)
   return (
     <button

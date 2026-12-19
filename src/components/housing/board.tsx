@@ -39,7 +39,12 @@ import {
 import { useLive } from "@/lib/housing/use-live"
 import { CursorChat, FollowFrame, spotAt, spotOf, TITLE_SPOT } from "./chat"
 import { CheerLayer, useCheer } from "./cheer"
-import { type BoardContext, BoardProvider, type Drag } from "./context"
+import {
+  type BoardContext,
+  BoardProvider,
+  createSpotlight,
+  type Drag,
+} from "./context"
 import { Cursors } from "./cursors"
 import { type DialogName, Dialogs } from "./dialogs"
 import { Flares, findAnchor } from "./flares"
@@ -282,7 +287,8 @@ export function HousingBoard({ me }: { me: { kthid: string; name: string } }) {
       return next.size === prev.size ? prev : next
     })
   }, [derived])
-  const [spotlight, setHover] = useState<number | null>(null)
+  const [spotlight] = useState(createSpotlight)
+  const setHover = spotlight.set
 
   // Search and filters.
   const [query, setQuery] = useState("")

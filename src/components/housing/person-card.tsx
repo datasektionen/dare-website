@@ -9,7 +9,7 @@ import type { PersonInfo } from "@/lib/housing/board"
 import { shortYear } from "@/lib/housing/names"
 import type { Person } from "@/lib/housing/types"
 import { cn } from "@/lib/utils"
-import { chipsFor, useBoard } from "./context"
+import { chipsFor, useBoard, useWished } from "./context"
 import { Face } from "./face"
 import { tagColor, tint, yearColor } from "./look"
 import { firstName, type Viewer } from "./presence"
@@ -149,15 +149,12 @@ export function Watchers({
 
 /** A person waiting in the queue: face, name, year, wishes, own fields. */
 export function PersonCard({ person }: { person: Person }) {
-  const { derived, personFields, selected, spotlight, others } = useBoard()
+  const { derived, personFields, selected, others } = useBoard()
   const info = derived.person.get(person.id)
   const chips = chipsFor(personFields, person.fields)
   const shownTags = person.tags.slice(0, 3)
   const room = Math.max(0, 3 - shownTags.length)
-  const spot = spotlight === null ? undefined : derived.person.get(spotlight)
-  const wished =
-    spotlight !== person.id &&
-    (spot?.wants.includes(person.id) || spot?.wantedBy.includes(person.id))
+  const wished = useWished(person.id)
   const held = others.held.get(person.id)
   return (
     <div

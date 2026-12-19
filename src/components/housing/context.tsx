@@ -1,4 +1,9 @@
-import { createContext, type ReactNode, useContext } from "react"
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useSyncExternalStore,
+} from "react"
 import type { Derived } from "@/lib/housing/board"
 import type {
   Actor,
@@ -31,8 +36,8 @@ export type BoardContext = {
   selected: Set<number>
   select: (id: number, mode: "only" | "toggle") => void
   setSelected: (ids: number[]) => void
-  /** The person whose wished roommates are lit up (hovered). */
-  spotlight: number | null
+  /** The hovered person, whose wished roommates light up (`useWished`). */
+  spotlight: Spotlight
   setHover: (id: number | null) => void
   /** Matches the search and filters. */
   visible: (personId: number) => boolean
@@ -46,6 +51,31 @@ export type BoardContext = {
   rest: (focus: string | null) => void
   others: PresenceSummary
   drag: Drag | null
+}
+
+/**
+ * Who's hovered, kept outside React state: a hover re-renders only the faces
+ * that light up or go dark, not the whole board.
+ */
+export type Spotlight = ReturnType<typeof createSpotlight>
+
+export function createSpotlight() {
+  let current: number | null = null
+  const listeners = new Set<() => void>()
+  return {
+    get: () => current,
+    set: (id: number | null) => {
+      if (id === current) return
+      current = id
+      for (const listener of listeners) listener()
+    },
+    subscribe: (listener: () => void) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+  }
 }
 
 const Context = createContext<BoardContext | null>(null)
@@ -64,6 +94,21 @@ export function useBoard() {
   const value = useContext(Context)
   if (!value) throw new Error("useBoard outside BoardProvider")
   return value
+}
+
+/** Whether the hovered person wished for this one, or was wished by them. */
+export function useWished(id: number) {
+  const { spotlight, derived } = useBoard()
+  return useSyncExternalStore(
+    spotlight.subscribe,
+    () => {
+      const hovered = spotlight.get()
+      if (hovered === null || hovered === id) return false
+      const info = derived.person.get(hovered)
+      return Boolean(info?.wants.includes(id) || info?.wantedBy.includes(id))
+    },
+    () => false
+  )
 }
 
 const YES = /^(ja|yes|j|y|sant|true|x)$/i
