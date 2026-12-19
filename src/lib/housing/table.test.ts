@@ -106,6 +106,10 @@ describe("cell parsing", () => {
     expect(parseTime("2026-06-01 10:00")?.toISOString()).toBe(
       "2026-06-01T08:00:00.000Z"
     )
+    // Google Sheets with Swedish formatting shows the time with dots.
+    expect(parseTime("2026-11-26 21.16.05")?.toISOString()).toBe(
+      "2026-11-26T20:16:05.000Z"
+    )
     expect(parseTime("igår")).toBeNull()
   })
 

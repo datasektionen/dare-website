@@ -2,7 +2,7 @@ import { FileArrowUpIcon, FilePdfIcon } from "@phosphor-icons/react"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { importTable } from "@/lib/housing/functions"
-import { exactMatch, suggest } from "@/lib/housing/names"
+import { exactMatch, linkName } from "@/lib/housing/names"
 import { errorText } from "@/lib/housing/net"
 import {
   type ColumnPlan,
@@ -153,29 +153,23 @@ export function ImportDialog({
     const seen = new Set<string>()
     table.rows.forEach((row, r) => {
       const name = (row[nameCol] ?? "").trim()
-      if (!name || exactMatch(name, board.people, (p) => p.name)) return
+      if (!name) return
+      const link = linkName(name, board.people)
+      if (link.exact) return
       const key = name.toLowerCase()
       if (seen.has(key)) return
       seen.add(key)
-      const hits = suggest(name, board.people, (p) => p.name, {
-        limit: 4,
-        min: 0.6,
-      }).map((h) => ({
-        id: h.item.id,
-        name: h.item.name,
-        year: h.item.year,
-        score: h.score,
-      }))
-      const [top, next] = hits
-      const tied = Boolean(
-        top && next && top.score >= 0.85 && next.score >= top.score
-      )
       out.push({
         row: r,
         name,
-        hits,
-        sure: top && top.score >= 0.85 && !tied ? top.id : null,
-        tied,
+        hits: link.hits.map((h) => ({
+          id: h.item.id,
+          name: h.item.name,
+          year: h.item.year,
+          score: h.score,
+        })),
+        sure: link.sure,
+        tied: link.tied,
       })
     })
     return out

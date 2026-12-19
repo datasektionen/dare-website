@@ -174,6 +174,19 @@ move as it happens. Nothing is placed automatically.
   shortcuts are off while a dialog or menu is open.
 - **Fält** adds custom fields (yes/no, choice, number, text) to people or
   houses, shown as chips and usable as filters.
+- Google Sheet: `scripts/boende-sheet.gs`, pasted into the sheet's Apps
+  Script, posts every tab to `/api/boende/sheet` after each edit and every
+  minute. New and changed rows of houses and people are imported; a form
+  answer only adds wishes to someone already on the board. The placement
+  tab (**Boende**, **Person 1**…) is the source of truth: a name there
+  places that person on the board, even over a move on the board, and
+  removing it unplaces them. Placements made only on the board are written
+  into its empty cells (or a new row), so nothing is lost either way;
+  anything else in a cell (say "stab") is left alone. Names the board can't
+  place get a note in the sheet. **Nollställ placeringar** takes the
+  sheet's placements back at the next sync. Setup is at the top of the
+  script; the endpoint is off until `BOENDE_SHEET_TOKEN` (32+ characters)
+  is set.
 - **Exportera** gives a CSV per person or per house, copies a table for
   Sheets, or prints a list per house.
 
@@ -185,8 +198,9 @@ updates use the same server-sent events and Postgres `LISTEN`/`NOTIFY` as
 reactions through `/api/boende/flare`).
 
 The names and wishes are personal data: don't commit exports or sheets, and
-after the trip use **Radera allt** (in the ⋯ menu), which deletes the people,
-houses, files and the log.
+after the trip run `uninstall` in the sheet's script, remove
+`boende_sheet_token` and use **Radera allt** (in the ⋯ menu), which deletes
+the people, houses, files and the log.
 
 ## Jäger vs Minttu (`/battle`)
 
@@ -258,6 +272,7 @@ One-time setup, done by D-Sys:
    `permissions`. Allow guests if people outside the chapter should be able to
    log in.
 5. **Nomad variables** at `nomad/jobs/dare`: `db_password`, `session_secret`
-   (`openssl rand -base64 32`), `oidc_client_secret`.
+   (`openssl rand -base64 32`), `oidc_client_secret`, and, for the Boende
+   sheet sync, `boende_sheet_token` (`openssl rand -hex 32`).
 6. **DNS:** point `dåre.datasektionen.se` (`xn--dre-ula.datasektionen.se`) at
    the cluster.

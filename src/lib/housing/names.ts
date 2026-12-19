@@ -179,3 +179,27 @@ export function listNames(names: string[]) {
   if (names.length <= 2) return names.join(" och ")
   return `${names.slice(0, 2).join(", ")} och ${names.length - 2} till`
 }
+
+/**
+ * Who a typed name (from an import or the sheet) is on the board: the same
+ * name, or one close match (`sure`). Two just as close are `tied` and left
+ * for a person to pick.
+ */
+export function linkName<T extends { id: number; name: string }>(
+  typed: string,
+  people: T[]
+) {
+  const exact = exactMatch(typed, people, (p) => p.name)
+  if (exact) return { exact, hits: [], sure: exact.id, tied: false }
+  const hits = suggest(typed, people, (p) => p.name, { limit: 4, min: 0.6 })
+  const [top, next] = hits
+  const tied = Boolean(
+    top && next && top.score >= 0.85 && next.score >= top.score
+  )
+  return {
+    exact: null,
+    hits,
+    sure: top && top.score >= 0.85 && !tied ? top.item.id : null,
+    tied,
+  }
+}

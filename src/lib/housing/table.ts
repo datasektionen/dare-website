@@ -282,12 +282,12 @@ export function firstUrl(value: string): string | null {
 export function parseTime(value: string): Date | null {
   const v = value.trim()
   let m = v.match(
-    /^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/
+    /^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/
   )
   let parts: number[] | null = null
   if (m) parts = [+m[1], +m[2], +m[3], +m[4], +m[5], +(m[6] ?? 0)]
   m = v.match(
-    /^(\d{1,2})[/.](\d{1,2})[/.](\d{4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+    /^(\d{1,2})[/.](\d{1,2})[/.](\d{4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/
   )
   if (m) parts = [+m[3], +m[2], +m[1], +m[4], +m[5], +(m[6] ?? 0)]
   if (!parts) {

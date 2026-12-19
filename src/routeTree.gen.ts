@@ -31,6 +31,7 @@ import { Route as ApiBoendeDocumentsRouteImport } from './routes/api/boende/docu
 import { Route as ApiBoendeEventsRouteImport } from './routes/api/boende/events'
 import { Route as ApiBoendeFlareRouteImport } from './routes/api/boende/flare'
 import { Route as ApiBoendePresenceRouteImport } from './routes/api/boende/presence'
+import { Route as ApiBoendeSheetRouteImport } from './routes/api/boende/sheet'
 import { Route as AuthedDashboardAdminAktivitetRouteImport } from './routes/_authed/dashboard/_admin/aktivitet'
 import { Route as AuthedDashboardAdminBiljettslappRouteImport } from './routes/_authed/dashboard/_admin/biljettslapp'
 import { Route as AuthedDashboardAdminBoendeRouteImport } from './routes/_authed/dashboard/_admin/boende'
@@ -146,6 +147,11 @@ const ApiBoendePresenceRoute = ApiBoendePresenceRouteImport.update({
   path: '/api/boende/presence',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBoendeSheetRoute = ApiBoendeSheetRouteImport.update({
+  id: '/api/boende/sheet',
+  path: '/api/boende/sheet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedDashboardAdminAktivitetRoute =
   AuthedDashboardAdminAktivitetRouteImport.update({
     id: '/aktivitet',
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/api/boende/events': typeof ApiBoendeEventsRoute
   '/api/boende/flare': typeof ApiBoendeFlareRoute
   '/api/boende/presence': typeof ApiBoendePresenceRoute
+  '/api/boende/sheet': typeof ApiBoendeSheetRoute
   '/dashboard/': typeof AuthedDashboardIndexRoute
   '/dashboard/aktivitet': typeof AuthedDashboardAdminAktivitetRoute
   '/dashboard/biljettslapp': typeof AuthedDashboardAdminBiljettslappRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/api/boende/events': typeof ApiBoendeEventsRoute
   '/api/boende/flare': typeof ApiBoendeFlareRoute
   '/api/boende/presence': typeof ApiBoendePresenceRoute
+  '/api/boende/sheet': typeof ApiBoendeSheetRoute
   '/dashboard/aktivitet': typeof AuthedDashboardAdminAktivitetRoute
   '/dashboard/biljettslapp': typeof AuthedDashboardAdminBiljettslappRoute
   '/dashboard/boende': typeof AuthedDashboardAdminBoendeRoute
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   '/api/boende/events': typeof ApiBoendeEventsRoute
   '/api/boende/flare': typeof ApiBoendeFlareRoute
   '/api/boende/presence': typeof ApiBoendePresenceRoute
+  '/api/boende/sheet': typeof ApiBoendeSheetRoute
   '/_authed/dashboard/': typeof AuthedDashboardIndexRoute
   '/_authed/dashboard/_admin/aktivitet': typeof AuthedDashboardAdminAktivitetRoute
   '/_authed/dashboard/_admin/biljettslapp': typeof AuthedDashboardAdminBiljettslappRoute
@@ -290,6 +299,7 @@ export interface FileRouteTypes {
     | '/api/boende/events'
     | '/api/boende/flare'
     | '/api/boende/presence'
+    | '/api/boende/sheet'
     | '/dashboard/'
     | '/dashboard/aktivitet'
     | '/dashboard/biljettslapp'
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/api/boende/events'
     | '/api/boende/flare'
     | '/api/boende/presence'
+    | '/api/boende/sheet'
     | '/dashboard/aktivitet'
     | '/dashboard/biljettslapp'
     | '/dashboard/boende'
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/api/boende/events'
     | '/api/boende/flare'
     | '/api/boende/presence'
+    | '/api/boende/sheet'
     | '/_authed/dashboard/'
     | '/_authed/dashboard/_admin/aktivitet'
     | '/_authed/dashboard/_admin/biljettslapp'
@@ -374,6 +386,7 @@ export interface RootRouteChildren {
   ApiBoendeEventsRoute: typeof ApiBoendeEventsRoute
   ApiBoendeFlareRoute: typeof ApiBoendeFlareRoute
   ApiBoendePresenceRoute: typeof ApiBoendePresenceRoute
+  ApiBoendeSheetRoute: typeof ApiBoendeSheetRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -532,6 +545,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBoendePresenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/boende/sheet': {
+      id: '/api/boende/sheet'
+      path: '/api/boende/sheet'
+      fullPath: '/api/boende/sheet'
+      preLoaderRoute: typeof ApiBoendeSheetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authed/dashboard/_admin/aktivitet': {
       id: '/_authed/dashboard/_admin/aktivitet'
       path: '/aktivitet'
@@ -654,6 +674,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBoendeEventsRoute: ApiBoendeEventsRoute,
   ApiBoendeFlareRoute: ApiBoendeFlareRoute,
   ApiBoendePresenceRoute: ApiBoendePresenceRoute,
+  ApiBoendeSheetRoute: ApiBoendeSheetRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

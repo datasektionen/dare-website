@@ -196,3 +196,14 @@ export const housingReviews = pgTable(
   },
   (t) => [uniqueIndex().on(t.houseId, t.kthid)]
 )
+
+/**
+ * The live link with staben's Google Sheet: per tab, what the last sync saw
+ * (to apply only rows changed in the sheet), and for placements where each
+ * person was agreed to live and what was last written back.
+ */
+export const housingSheet = pgTable("housing_sheet", {
+  key: text().primaryKey(),
+  state: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+  syncedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+})
