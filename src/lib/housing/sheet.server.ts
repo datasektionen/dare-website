@@ -193,6 +193,8 @@ async function sync(tabs: SheetTab[]): Promise<SyncResult> {
         .select({
           id: housingPeople.id,
           name: housingPeople.name,
+          year: housingPeople.year,
+          tags: housingPeople.tags,
           respondedAt: housingPeople.respondedAt,
         })
         .from(housingPeople)
@@ -243,6 +245,8 @@ async function sync(tabs: SheetTab[]): Promise<SyncResult> {
       .select({
         id: housingPeople.id,
         name: housingPeople.name,
+        year: housingPeople.year,
+        tags: housingPeople.tags,
         houseId: housingPeople.houseId,
       })
       .from(housingPeople)
@@ -291,6 +295,8 @@ async function syncPlacements(
       .select({
         id: housingPeople.id,
         name: housingPeople.name,
+        year: housingPeople.year,
+        tags: housingPeople.tags,
         houseId: housingPeople.houseId,
         bundle: housingPeople.bundle,
       })
@@ -314,6 +320,7 @@ async function syncPlacements(
     people: after,
     houses,
     state,
+    aliases,
   })
   if (plan.writes.length)
     report.push(`${table.tab}: skriver ${plan.writes.length} rutor från tavlan`)

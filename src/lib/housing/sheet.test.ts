@@ -443,3 +443,94 @@ describe("merging placements", () => {
     expect(sheet.notes.map((n) => [n.row, n.col])).toEqual([[3, 5]])
   })
 })
+
+describe("two people with the same name", () => {
+  // Made up: a participant and someone in staben, both Kim Berg.
+  const kims = [
+    { ...person(1, "Kim Berg"), year: "D-26", tags: [] },
+    { ...person(2, "Kim Berg"), year: null, tags: ["staben"] },
+    { ...person(3, "Robin Ek"), year: "D-25", tags: [] },
+  ]
+
+  it("tells them apart by the year in the row, or a year or tag in the cell", () => {
+    const roster = readTab({
+      name: "Personer",
+      values: [
+        ["Namn", "Årskurs", "Placerad?"],
+        ["Kim Berg", "D-26", "No"],
+      ],
+    })
+    if (!roster) throw new Error("no table")
+    const { links } = linkRows(
+      roster,
+      syncColumns(roster, []),
+      roster.rows.map((row, i) => ({ row, number: roster.rowNumbers[i] })),
+      kims
+    )
+    expect(links).toEqual([1])
+
+    const table = tab([
+      ["FALSE", "Fjällgården 101", "4", "Kim Berg (stab)", "Kim Berg D-26", ""],
+      ["FALSE", "Fjällgården 102", "4", "Kim Berg", "", ""],
+    ])
+    if (!table) throw new Error("no table")
+    const sheet = readPlacements(placementRows(table).rows, houses, kims)
+    expect([...sheet.placed.keys()]).toEqual([2, 1])
+    // Just the name: no guessing, a note instead.
+    expect(sheet.unknown.map((u) => u.name)).toEqual(["Kim Berg"])
+  })
+
+  it("writes them so the next sync reads them back, once", () => {
+    const people = [
+      { ...kims[0], houseId: 3 },
+      { ...kims[1], houseId: 3 },
+      { ...kims[2], houseId: 1 },
+    ]
+    const rows = [["FALSE", "Fjällgården 101", "4", "Robin Ek", "", ""]]
+    const run = (sheetRows: string[][], state: PlacementState | null) => {
+      const table = tab(sheetRows)
+      if (!table) throw new Error("no table")
+      const read = placementRows(table)
+      const sheet = readPlacements(read.rows, houses, people)
+      return placementWrites({
+        tab: "Placeringar",
+        ...read,
+        lastRow: table.lastRow,
+        sheet,
+        people,
+        houses,
+        state,
+      })
+    }
+    const first = run(rows, null)
+    expect(first.writes.map((w) => w.value)).toEqual([
+      "Sjöstugan 7",
+      "Kim Berg (D-26)",
+      "Kim Berg (staben)",
+    ])
+    const second = run(apply(rows, first.writes), first.state)
+    expect(second.writes).toEqual([])
+
+    // Nothing tells them apart: a note, and nothing written.
+    const twins = [
+      { ...person(1, "Kim Berg", 3), year: null, tags: [] },
+      { ...person(2, "Kim Berg"), year: null, tags: [] },
+    ]
+    const table = tab(rows)
+    if (!table) throw new Error("no table")
+    const read = placementRows(table)
+    const plan = placementWrites({
+      tab: "Placeringar",
+      ...read,
+      lastRow: table.lastRow,
+      sheet: readPlacements(read.rows, houses, twins),
+      people: twins,
+      houses,
+      state: null,
+    })
+    expect(plan.writes.map((w) => w.value)).toEqual(["Sjöstugan 7"])
+    expect(plan.notes.map((n) => n.note)).toEqual([
+      "Kim Berg bor här på tavlan, men fler heter så. Skriv in rätt person för hand.",
+    ])
+  })
+})

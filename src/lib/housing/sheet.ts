@@ -1,4 +1,4 @@
-import { linkName, normalizeKey, normalizeName } from "./names"
+import { linkName, normalizeKey, normalizeName, shortYear } from "./names"
 import {
   type ColumnPlan,
   detectKind,
@@ -191,11 +191,55 @@ export type SheetName = {
 
 const LINK_IT = "Koppla det på tavlan: ⋯ → Synka kalkylark."
 
-/** Who a name in the sheet is: a link made by hand first, then the name. */
-export function linkSheetName<T extends { id: number; name: string }>(
+/** Someone on the board, with what tells them apart from a namesake. */
+type Known = {
+  id: number
+  name: string
+  year?: string | null
+  tags?: string[]
+}
+
+const yearIn = (text: string) => {
+  const d = text.match(/\b([a-zåäö]{1,3})-?(\d{2})\b/i)
+  return d ? `${d[1].toUpperCase()}-${d[2]}` : ""
+}
+
+/**
+ * Among people with the same (or just as close a) name, the one the sheet
+ * says more about: a year or a tag in the cell ("David Nilsson (D-26)",
+ * "David Nilsson (stab)"), or the year in the row's own column. Never a
+ * guess: no hint, or one that fits several, settles nothing.
+ */
+function settle<T extends Known>(typed: string, tied: T[], rowYear = "") {
+  const year = (rowYear && shortYear(rowYear)) || yearIn(typed)
+  const words = normalizeName(typed).split(" ")
+  const fits = tied.filter((p) => {
+    if (
+      year &&
+      p.year &&
+      shortYear(p.year).toUpperCase() === year.toUpperCase()
+    )
+      return true
+    const own = new Set(normalizeName(p.name).split(" "))
+    return words.some(
+      (w) =>
+        w.length >= 3 &&
+        !own.has(w) &&
+        (p.tags ?? []).some((t) => normalizeName(t).startsWith(w))
+    )
+  })
+  return fits.length === 1 ? fits[0] : null
+}
+
+/**
+ * Who a name in the sheet is: a link made by hand first, then the name, and
+ * between namesakes the year or tag that tells them apart.
+ */
+export function linkSheetName<T extends Known>(
   typed: string,
   people: T[],
-  aliases: SheetAliases = {}
+  aliases: SheetAliases = {},
+  rowYear?: string
 ) {
   const alias = aliases[normalizeName(typed)]
   if (alias && (alias.id === 0 || people.some((p) => p.id === alias.id)))
@@ -205,7 +249,39 @@ export function linkSheetName<T extends { id: number; name: string }>(
       tied: false,
       ignored: alias.id === 0,
     }
-  return { ...linkName(typed, people), ignored: false }
+  const link = linkName(typed, people)
+  if (link.tied) {
+    const top = link.hits[0].score
+    const one = settle(
+      typed,
+      link.hits.filter((h) => h.score >= top).map((h) => h.item),
+      rowYear
+    )
+    if (one) return { ...link, sure: one.id, tied: false, ignored: false }
+  }
+  return { ...link, ignored: false }
+}
+
+/**
+ * How to write someone into the sheet so the next sync reads it back as
+ * them: their name, or with their year or a tag when someone else has the
+ * same name. Null when nothing tells them apart.
+ */
+export function sheetLabel<T extends Known>(
+  person: T,
+  people: T[],
+  aliases: SheetAliases = {}
+) {
+  const labels = [
+    person.name,
+    ...(person.year ? [`${person.name} (${shortYear(person.year)})`] : []),
+    ...(person.tags ?? []).map((t) => `${person.name} (${t})`),
+  ]
+  return (
+    labels.find(
+      (label) => linkSheetName(label, people, aliases).sure === person.id
+    ) ?? null
+  )
 }
 
 /** What to say about a name that didn't link. */
@@ -221,9 +297,7 @@ function unlinkedNote(link: ReturnType<typeof linkSheetName>) {
  * already, the same name or one close match. A people row with nobody near
  * is a new person; anything unsure is left out with a note.
  */
-export function linkRows<
-  T extends { id: number; name: string; respondedAt?: Date | null },
->(
+export function linkRows<T extends Known & { respondedAt?: Date | null }>(
   table: SheetTable,
   plans: ColumnPlan[],
   rows: { row: string[]; number: number }[],
@@ -232,6 +306,7 @@ export function linkRows<
 ) {
   const nameCol = plans.findIndex((p) => p.role === "name")
   const timeCol = plans.findIndex((p) => p.role === "time")
+  const yearCol = plans.findIndex((p) => p.role === "year")
   const notes: SheetNote[] = []
   const unknown: SheetName[] = []
   const links = rows.map(({ row, number }): number | "new" | "skip" => {
@@ -243,7 +318,7 @@ export function linkRows<
     const answered =
       at && people.find((p) => p.respondedAt?.getTime() === at.getTime())
     if (answered) return answered.id
-    const link = linkSheetName(name, people, aliases)
+    const link = linkSheetName(name, people, aliases, row[yearCol])
     if (link.sure !== null) return link.sure
     if (link.ignored) return "skip"
     // A people row with nobody near is someone new; an answer only adds
@@ -288,9 +363,7 @@ export function placementRows(table: SheetTable): {
   return { rows, houseCol, personCols }
 }
 
-type PlacedPerson = {
-  id: number
-  name: string
+type PlacedPerson = Known & {
   houseId: number | null
   bundle: number | null
 }
@@ -429,6 +502,7 @@ export function placementWrites({
   people,
   houses,
   state,
+  aliases = {},
 }: {
   tab: string
   rows: PlacementRow[]
@@ -440,6 +514,7 @@ export function placementWrites({
   people: PlacedPerson[]
   houses: NamedHouse[]
   state: PlacementState | null
+  aliases?: SheetAliases
 }) {
   const writes = new Map<string, SheetWrite>()
   const notes: SheetNote[] = []
@@ -523,7 +598,19 @@ export function placementWrites({
       })
       continue
     }
-    write(free, p.name)
+    // A name the next sync reads back as someone else (or no one) would be
+    // written again and again.
+    const label = sheetLabel(p, people, aliases)
+    if (!label) {
+      notes.push({
+        tab,
+        row: row.row,
+        col: row.house.col,
+        note: `${p.name} bor här på tavlan, men fler heter så. Skriv in rätt person för hand.`,
+      })
+      continue
+    }
+    write(free, label)
   }
   return {
     writes: [...writes.values()].filter((w) => w.value !== w.expect),
@@ -538,7 +625,7 @@ export function placementWrites({
  */
 export function placedWrites(
   table: SheetTable,
-  people: { id: number; name: string; houseId: number | null }[],
+  people: (Known & { houseId: number | null })[],
   aliases: SheetAliases = {}
 ): SheetWrite[] {
   const col = table.headers.findIndex((h) =>
@@ -547,12 +634,15 @@ export function placedWrites(
   const nameCol = table.headers.findIndex((h) =>
     /namn|name/.test(normalizeName(h))
   )
+  const yearCol = table.headers.findIndex((h) =>
+    /arskurs|year/.test(normalizeName(h))
+  )
   if (col < 0 || nameCol < 0) return []
   const writes: SheetWrite[] = []
   table.rows.forEach((row, i) => {
     const name = row[nameCol]?.trim()
     if (!name) return
-    const link = linkSheetName(name, people, aliases)
+    const link = linkSheetName(name, people, aliases, row[yearCol])
     const person = people.find((p) => p.id === link.sure)
     if (!person) return
     const current = row[col] ?? ""
