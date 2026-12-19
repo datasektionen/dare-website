@@ -16,6 +16,10 @@
 
 /* The dashboard's piste theme (`data-piste`) is always light. */
 @custom-variant dark (&:is(.dark *):not([data-piste] *));
+/* Laptop-height screens, where every row of chrome costs the board. */
+@custom-variant short (@media (max-height: 50rem));
+/* Landscape phones: the board scrolls as a page, like on a phone. */
+@custom-variant squat (@media (max-height: 32rem));
 
 @theme inline {
   --font-heading: var(--font-mono);
@@ -353,4 +357,808 @@
 @utility well {
   background-color: #f4f8fb;
   box-shadow: inset 0 0 0 1px #e1e9f2;
+}
+
+/*
+ * Boende: the housing board. Buildings drawn as front elevations on a sunny
+ * slope; apartments are windows, people are faces in them.
+ */
+@layer components {
+  .person-card {
+    position: relative;
+    display: flex;
+    width: 11rem;
+    height: 4.75rem;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.375rem;
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 0.5rem 0.625rem;
+    color: var(--foreground);
+    box-shadow: 0 1px 0 rgb(19 33 58 / 4%);
+    transition:
+      box-shadow 120ms ease,
+      border-color 120ms ease,
+      opacity 120ms ease;
+  }
+  /* A grip in the corner: these can be picked up. */
+  .person-card::after {
+    content: "";
+    position: absolute;
+    top: 0.625rem;
+    right: 0.4rem;
+    width: 6px;
+    height: 10px;
+    background:
+      radial-gradient(circle, #a9bacd 1px, transparent 1.4px) 0 0 / 3px 3.4px;
+  }
+  button:hover > .person-card,
+  button:focus-visible > .person-card {
+    border-color: #b9c8d8;
+    box-shadow: 0 8px 18px -14px rgb(19 33 58 / 45%);
+  }
+  button:focus-visible > .person-card {
+    outline: 2px solid var(--piste-blue);
+    outline-offset: 1px;
+  }
+  .person-card.is-selected {
+    border-color: var(--piste-blue);
+    box-shadow:
+      0 0 0 1px var(--piste-blue),
+      0 8px 18px -14px rgb(31 111 235 / 60%);
+    background: #f3f8ff;
+  }
+  .person-card.is-wished {
+    border-color: var(--piste-green);
+    box-shadow: 0 0 0 1px var(--piste-green);
+  }
+  .person-card[data-held] {
+    border: 1.5px dashed var(--c);
+    opacity: 0.55;
+  }
+  .wish-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .year-chip {
+    background: color-mix(in srgb, var(--c) 11%, white);
+    color: color-mix(in srgb, var(--c) 80%, #13213a);
+    padding: 0 0.3rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+  .field-chip {
+    border: 1px solid color-mix(in srgb, var(--c) 35%, white);
+    color: color-mix(in srgb, var(--c) 85%, #13213a);
+    padding: 0 0.375rem;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  /* Staben's average stars on a house. */
+  .rating-badge {
+    --star: #e2a10b;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0 0.3rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: #13213a;
+    background: #fff6dc;
+  }
+  .rating-badge svg {
+    color: var(--star);
+    width: 0.8em;
+    height: 0.8em;
+  }
+  .rating-badge[data-tone="good"] {
+    background: rgb(31 157 85 / 13%);
+    color: #136b39;
+  }
+  .rating-badge[data-tone="poor"] {
+    background: rgb(217 59 59 / 11%);
+    color: #a32626;
+  }
+  .star-button {
+    color: #c4d0dd;
+    transition: color 120ms;
+  }
+  .star-button[data-on] {
+    color: #e2a10b;
+  }
+  .star-button[data-chosen] svg {
+    animation: star-pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes star-pop {
+    40% {
+      transform: scale(1.35) rotate(-8deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .star-button[data-chosen] svg {
+      animation: none;
+    }
+  }
+
+  /* The sky everything stands in. */
+  .housing-sky {
+    background: linear-gradient(#cbe5fb, #e2f0fc 50%, #eef6fc);
+    box-shadow: inset 0 0 0 1px #dbe6f1;
+  }
+  .housing-ground {
+    background: #fff;
+    border-top: 1.5px solid var(--piste-black);
+  }
+
+  /* One floor of a building: a band of wall with windows in it. */
+  .housing-floor {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 0.375rem;
+    padding: 0.375rem 0.625rem;
+    background: var(--wall);
+    box-shadow: 0 0 0 1.5px var(--piste-black);
+  }
+  .housing-floor + .housing-floor {
+    border-top: 1.5px solid var(--sill);
+  }
+  /* Snow on a ledge where the floor above is narrower. */
+  .housing-floor[data-ledge]::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    right: -5px;
+    top: -6px;
+    height: 6px;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px var(--piste-black);
+    z-index: -1;
+  }
+  .housing-plinth {
+    height: 1.375rem;
+    background:
+      repeating-linear-gradient(90deg, #e9f0f7 0 12px, #b9cde1 12px 46px) 0 8px
+      / 100% 14px no-repeat,
+      #e9f0f7;
+    box-shadow: 0 0 0 1.5px var(--piste-black);
+  }
+
+  /* An apartment: a lit window with a bed for each face. */
+  .housing-unit {
+    position: relative;
+    display: flex;
+    min-width: 8.5rem;
+    flex-direction: column;
+    gap: 0.125rem;
+    background: #fff;
+    padding: 0.3125rem 0.4375rem 0.4375rem;
+    box-shadow: inset 0 0 0 1px #d9e3ee;
+    border-radius: 2px;
+    text-align: left;
+    transition: box-shadow 120ms ease;
+  }
+  /* The lights come on as people move in: dark when empty, warm when full. */
+  .housing-unit[data-fill="empty"] {
+    background: #e2eaf3;
+    box-shadow: inset 0 0 0 1px #cbd7e4;
+  }
+  .housing-unit[data-fill="empty"]
+    .housing-slot[data-free]:not([data-extra], [data-incoming]) {
+    border-color: #93a7bd;
+  }
+  .housing-unit[data-fill="full"] {
+    background: #fff5d9;
+    box-shadow:
+      inset 0 0 0 1px #f1dca4,
+      inset 0 0 18px rgb(255 196 87 / 30%);
+  }
+  .housing-unit:hover {
+    box-shadow: inset 0 0 0 1.5px var(--piste-black);
+  }
+  .housing-unit:focus-visible {
+    outline: 2px solid var(--piste-blue);
+    outline-offset: 2px;
+  }
+  .housing-unit[data-over] {
+    box-shadow: inset 0 0 0 1.5px var(--piste-red);
+  }
+  .housing-unit[data-target] {
+    z-index: 2;
+    box-shadow:
+      0 0 0 2px var(--piste-blue),
+      0 0 0 7px rgb(31 111 235 / 22%),
+      0 0 30px 8px rgb(31 111 235 / 35%);
+  }
+  .housing-unit[data-target="full"] {
+    box-shadow:
+      0 0 0 2px var(--piste-red),
+      0 0 0 7px rgb(217 59 59 / 18%);
+  }
+  .housing-unit[data-remote] {
+    box-shadow:
+      0 0 0 2px var(--c),
+      0 0 0 6px color-mix(in srgb, var(--c) 20%, transparent);
+  }
+  .housing-unit[data-pickable] {
+    cursor: copy;
+  }
+  .housing-unit[data-pickable]:hover {
+    box-shadow:
+      0 0 0 2px var(--piste-blue),
+      0 0 0 6px rgb(31 111 235 / 18%);
+  }
+
+  /* Bed slots. */
+  .housing-slot {
+    display: grid;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+    place-items: center;
+    border-radius: 9999px;
+  }
+  .housing-slot[data-free] {
+    border: 1.5px dashed #a9bacd;
+  }
+  .housing-slot[data-extra] {
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 4px;
+    margin-left: 2px;
+  }
+  .housing-slot[data-extra][data-free] {
+    border-color: #b98a62;
+  }
+  .housing-slot[data-incoming] {
+    border: 1.5px dashed var(--piste-blue);
+    background: rgb(31 111 235 / 16%);
+  }
+  .housing-slot[data-incoming="over"] {
+    border-color: var(--piste-red);
+    background: rgb(217 59 59 / 14%);
+  }
+  .housing-face {
+    position: relative;
+    border-radius: 9999px;
+    cursor: grab;
+    touch-action: manipulation;
+    /* A long press picks the face up rather than offering to save it. */
+    -webkit-touch-callout: none;
+    user-select: none;
+    outline: none;
+    transition:
+      opacity 120ms ease,
+      box-shadow 120ms ease;
+  }
+  .housing-face:focus-visible {
+    box-shadow: 0 0 0 2px var(--piste-blue);
+  }
+  /* Fingers need more than the face itself to hit. */
+  @media (pointer: coarse) {
+    .housing-face::before {
+      content: "";
+      position: absolute;
+      inset: -5px;
+    }
+  }
+  .housing-face[data-over] > span {
+    box-shadow: 0 0 0 1.5px var(--piste-red);
+  }
+  .housing-face[data-selected] > span {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 3.5px var(--piste-blue);
+  }
+  .housing-face[data-wished] > span {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 3.5px var(--piste-green);
+  }
+  .housing-face[data-held] {
+    opacity: 0.4;
+  }
+  .housing-face[data-dim],
+  .housing-unit [data-dim] {
+    opacity: 0.22;
+  }
+
+  /* The queue's one-row rail fades out where there's more to scroll to. */
+  .housing-rail[data-more-right] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
+  .housing-rail[data-more-left] {
+    mask-image: linear-gradient(to right, transparent, #000 3rem);
+  }
+  .housing-rail[data-more-left][data-more-right] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 3rem calc(100% - 3rem),
+      transparent
+    );
+  }
+
+  /* A wooden arrow sign at each building's door. */
+  .housing-sign {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    background: var(--wood);
+    color: #fff;
+    padding: 0.3rem 1.25rem 0.3rem 0.6rem;
+    clip-path: polygon(
+      0 0,
+      calc(100% - 9px) 0,
+      100% 50%,
+      calc(100% - 9px) 100%,
+      0 100%
+    );
+    white-space: nowrap;
+  }
+
+  /* Karta: Åre as a piste map, our buildings signposted at the sides. */
+  .housing-map {
+    background: #f6f9fc;
+    box-shadow: inset 0 0 0 1px #dbe6f1;
+  }
+  .map-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    text-align: left;
+    box-shadow:
+      0 1px 0 rgb(19 33 58 / 4%),
+      0 12px 26px -18px rgb(19 33 58 / 55%);
+    transition:
+      box-shadow 160ms ease,
+      transform 160ms ease;
+  }
+  .map-card:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 2px var(--piste-blue),
+      0 16px 30px -18px rgb(31 111 235 / 55%);
+  }
+  .map-card[data-open] {
+    box-shadow:
+      0 0 0 2px var(--piste-blue),
+      0 0 0 6px rgb(31 111 235 / 18%);
+  }
+  .map-card[data-watched]:not(:hover, [data-open]) {
+    box-shadow:
+      0 0 0 2px var(--c),
+      0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent);
+  }
+  .map-card:focus-visible {
+    outline: 2px solid var(--piste-blue);
+    outline-offset: 2px;
+  }
+  .map-card-sign {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: var(--wood);
+    color: #fff;
+    padding: 0.35rem 0.6rem 0.3rem;
+  }
+  .map-label {
+    transform: translate(-50%, -50%);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: #4c607a;
+    text-shadow:
+      0 0 2px #f6f9fc,
+      0 0 4px #f6f9fc,
+      0 0 6px #f6f9fc;
+  }
+  .map-label[data-kind="peak"] {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #13213a;
+  }
+  .map-label[data-kind="lake"] {
+    font-size: 13px;
+    font-style: italic;
+    letter-spacing: 0.18em;
+    color: #4f7fae;
+    text-shadow: none;
+  }
+  .map-label[data-kind="lift"] {
+    font-size: 10px;
+    color: #13213a;
+  }
+  .map-landmark {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: #fff;
+    padding: 2px 7px 2px 2px;
+    font-size: 11px;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px -10px rgb(19 33 58 / 60%);
+  }
+  .map-landmark small {
+    font-size: 10px;
+    color: var(--muted-foreground);
+  }
+  .map-landmark-icon {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    background: var(--piste-black);
+    color: #fff;
+  }
+  .map-sign {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    background: var(--wood);
+    color: #fff;
+    padding: 0.4rem 0.7rem;
+    box-shadow: 0 10px 20px -12px rgb(19 33 58 / 60%);
+  }
+  .map-sign::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    border: 6px solid transparent;
+    border-top-color: var(--wood);
+    transform: translateX(-50%);
+  }
+  .housing-apart {
+    animation: housing-apart 1.4s linear infinite;
+  }
+
+  /* Cursor chat: what someone types shows next to their pointer. */
+  .housing-say {
+    animation: housing-say 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .housing-typing {
+    display: inline-flex;
+    gap: 3px;
+    padding: 4px 0;
+  }
+  .housing-typing i {
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: #8a9bb0;
+    animation: housing-typing 1s ease-in-out infinite;
+  }
+  .housing-typing i:nth-child(2) {
+    animation-delay: 150ms;
+  }
+  .housing-typing i:nth-child(3) {
+    animation-delay: 300ms;
+  }
+
+  /* Reactions floating up from a cursor, and pings where someone points. */
+  .housing-emote {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    filter: drop-shadow(0 4px 6px rgb(19 33 58 / 25%));
+    animation: housing-emote 1.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .housing-emote-name {
+    animation: housing-fade 2s ease both;
+  }
+  .housing-ping {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .housing-ping i {
+    position: absolute;
+    left: -28px;
+    top: -28px;
+    width: 56px;
+    height: 56px;
+    border: 3px solid var(--c);
+    border-radius: 9999px;
+    animation: housing-ping 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .housing-ping i + i {
+    animation-delay: 280ms;
+  }
+  .housing-ping b {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    background: var(--c);
+    color: #fff;
+    padding: 0 0.375rem;
+    font-size: 11px;
+    line-height: 17px;
+    white-space: nowrap;
+    animation: housing-fade 2.2s ease both;
+  }
+
+  /* Someone else here: click to follow them. */
+  .housing-viewer {
+    box-shadow:
+      0 0 0 2px var(--background),
+      0 0 0 4px var(--c);
+    transition: transform 140ms ease;
+  }
+  .housing-viewer:hover {
+    transform: translateY(-2px);
+  }
+  .housing-viewer[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--background),
+      0 0 0 4px var(--c),
+      0 0 0 8px color-mix(in srgb, var(--c) 25%, transparent);
+  }
+  .housing-viewer:focus-visible {
+    outline: 2px solid var(--piste-blue);
+    outline-offset: 5px;
+  }
+
+  /* A burst of snow when a window fills up with happy people. */
+  .housing-snow {
+    position: fixed;
+    z-index: 60;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(19 33 58 / 25%);
+    pointer-events: none;
+    animation: housing-snow 900ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+  .housing-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.75rem;
+    padding: 0 0.625rem;
+    background: #fff;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px -16px rgb(19 33 58 / 35%);
+    animation: housing-say 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .housing-link[data-tone="bad"] {
+    background: #fdecec;
+    color: #a32424;
+  }
+  a.housing-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .housing-cheer {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .housing-cheer-bit {
+    position: absolute;
+    top: -24px;
+    left: var(--x);
+    animation: housing-cheer-fall var(--t) cubic-bezier(0.35, 0.1, 0.6, 1)
+      var(--d) both;
+  }
+  .housing-cheer-flutter {
+    display: block;
+    animation: housing-cheer-flutter var(--f) ease-in-out infinite alternate;
+  }
+  .housing-cheer-sign {
+    position: absolute;
+    left: 50%;
+    top: 16vh;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-left: -12rem;
+    width: 24rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.85rem 1.4rem 0.85rem 0.85rem;
+    background: #fff;
+    box-shadow:
+      0 0 0 1.5px var(--piste-black),
+      0 28px 48px -24px rgb(19 33 58 / 60%);
+    transform-origin: 50% -30vh;
+    animation: housing-cheer-sign var(--life) cubic-bezier(0.22, 1, 0.36, 1)
+      both;
+  }
+  @media (width < 26rem) {
+    .housing-cheer-sign {
+      left: 1rem;
+      margin-left: 0;
+    }
+  }
+  /* The two wires it hangs from. */
+  .housing-cheer-sign::before,
+  .housing-cheer-sign::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 16%;
+    width: 1.5px;
+    height: 100vh;
+    background: var(--piste-black);
+  }
+  .housing-cheer-sign::after {
+    left: auto;
+    right: 16%;
+  }
+  .housing-cheer-mark {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    justify-content: center;
+    width: 4.25rem;
+    padding-top: 1.05rem;
+    height: 4.25rem;
+    background: var(--mark);
+    color: #fff;
+    font-size: 1.9rem;
+  }
+  .housing-cheer-mark small {
+    font-size: 0.5em;
+  }
+}
+
+@keyframes housing-cheer-sign {
+  0% {
+    transform: translateY(-75vh) rotate(-4deg);
+  }
+  16% {
+    transform: translateY(0) rotate(2deg);
+  }
+  24% {
+    transform: rotate(-1deg);
+  }
+  32%,
+  84% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-75vh);
+  }
+}
+
+@keyframes housing-cheer-fall {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+@keyframes housing-cheer-flutter {
+  to {
+    transform: rotate3d(1, 0.3, 0, 65deg);
+  }
+}
+
+@keyframes housing-snow {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes housing-emote {
+  0% {
+    transform: translate(0, 0) scale(0.2);
+    opacity: 0;
+  }
+  14% {
+    transform: translate(calc(var(--drift) * 0.15), -20px) scale(1.18)
+      rotate(calc(var(--spin) * 0.3));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), -130px) scale(0.8) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+@keyframes housing-say {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes housing-typing {
+  50% {
+    transform: translateY(-3px);
+    opacity: 0.5;
+  }
+}
+
+@keyframes housing-ping {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes housing-fade {
+  0%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes housing-apart {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .housing-snow,
+  .housing-cheer-bit {
+    display: none;
+  }
+  .housing-cheer-sign {
+    animation: housing-fade var(--life) ease both;
+  }
+  .housing-apart {
+    animation: none;
+  }
+  .housing-emote {
+    animation: housing-fade 1.7s ease both;
+  }
+  .housing-ping i {
+    animation: housing-fade 1.4s ease both;
+  }
+}
+
+/*
+ * Sheet and dialog titles that ask to be trail signs. shadcn's `font-heading`
+ * is baked to the mono face by `@theme inline`, so this rule is unlayered.
+ */
+[data-piste]
+  :is([data-slot="sheet-title"], [data-slot="dialog-title"]).trail-sign {
+  font-family: var(--font-heading);
 }

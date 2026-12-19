@@ -10,7 +10,8 @@
       "**",
       "!src/routeTree.gen.ts",
       "!drizzle",
-      "!src/components/ui"
+      "!src/components/ui",
+      "!public/boende/aare-map.json"
     ]
   },
   "formatter": {

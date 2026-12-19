@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T05:28:37+00:00",
+  "title": "Design System: dÅre",
+  "extensions": {
+    "colorMeta": {
+      "snow": {
+        "role": "neutral",
+        "displayName": "Snow",
+        "canonical": "oklch(97.8% 0.005 248)",
+        "tonalRamp": [
+          "oklch(15% 0.002 248)",
+          "oklch(25% 0.003 248)",
+          "oklch(35% 0.004 248)",
+          "oklch(47% 0.004 248)",
+          "oklch(60% 0.005 248)",
+          "oklch(72% 0.004 248)",
+          "oklch(85% 0.003 248)",
+          "oklch(95% 0.002 248)"
+        ]
+      },
+      "sign-ink": {
+        "role": "primary",
+        "displayName": "Sign Ink",
+        "canonical": "oklch(24.9% 0.052 261)",
+        "tonalRamp": [
+          "oklch(15% 0.024 261)",
+          "oklch(25% 0.031 261)",
+          "oklch(35% 0.038 261)",
+          "oklch(47% 0.046 261)",
+          "oklch(60% 0.048 261)",
+          "oklch(72% 0.040 261)",
+          "oklch(85% 0.031 261)",
+          "oklch(95% 0.024 261)"
+        ]
+      },
+      "piste-green": {
+        "role": "marker",
+        "displayName": "Piste Green",
+        "canonical": "oklch(61.4% 0.150 152)",
+        "tonalRamp": [
+          "oklch(15% 0.068 152)",
+          "oklch(25% 0.089 152)",
+          "oklch(35% 0.109 152)",
+          "oklch(47% 0.134 152)",
+          "oklch(60% 0.140 152)",
+          "oklch(72% 0.115 152)",
+          "oklch(85% 0.089 152)",
+          "oklch(95% 0.068 152)"
+        ]
+      },
+      "piste-blue": {
+        "role": "marker",
+        "displayName": "Piste Blue",
+        "canonical": "oklch(56.9% 0.202 260)",
+        "tonalRamp": [
+          "oklch(15% 0.092 260)",
+          "oklch(25% 0.119 260)",
+          "oklch(35% 0.147 260)",
+          "oklch(47% 0.180 260)",
+          "oklch(60% 0.188 260)",
+          "oklch(72% 0.155 260)",
+          "oklch(85% 0.119 260)",
+          "oklch(95% 0.092 260)"
+        ]
+      },
+      "piste-red": {
+        "role": "marker",
+        "displayName": "Piste Red",
+        "canonical": "oklch(59.0% 0.195 26)",
+        "tonalRamp": [
+          "oklch(15% 0.089 26)",
+          "oklch(25% 0.115 26)",
+          "oklch(35% 0.142 26)",
+          "oklch(47% 0.174 26)",
+          "oklch(60% 0.182 26)",
+          "oklch(72% 0.150 26)",
+          "oklch(85% 0.115 26)",
+          "oklch(95% 0.089 26)"
+        ]
+      },
+      "wood": {
+        "role": "marker",
+        "displayName": "Wood",
+        "canonical": "oklch(51.3% 0.084 58)",
+        "tonalRamp": [
+          "oklch(15% 0.038 58)",
+          "oklch(25% 0.050 58)",
+          "oklch(35% 0.061 58)",
+          "oklch(47% 0.075 58)",
+          "oklch(60% 0.078 58)",
+          "oklch(72% 0.065 58)",
+          "oklch(85% 0.050 58)",
+          "oklch(95% 0.038 58)"
+        ]
+      },
+      "wood-dark": {
+        "role": "marker",
+        "displayName": "Wood Dark"
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "input-edge": {
+        "role": "neutral",
+        "displayName": "Input Edge"
+      },
+      "sidebar-snow": {
+        "role": "neutral",
+        "displayName": "Sidebar Snow"
+      },
+      "well-snow": {
+        "role": "neutral",
+        "displayName": "Well Snow"
+      },
+      "sky-high": {
+        "role": "scenery",
+        "displayName": "Sky High"
+      },
+      "sky-low": {
+        "role": "scenery",
+        "displayName": "Sky Low"
+      },
+      "window-dark": {
+        "role": "scenery",
+        "displayName": "Window Dark"
+      },
+      "window-lit": {
+        "role": "scenery",
+        "displayName": "Window Lit"
+      },
+      "marker-violet": {
+        "role": "marker",
+        "displayName": "Violet"
+      },
+      "marker-teal": {
+        "role": "marker",
+        "displayName": "Teal"
+      },
+      "marker-amber": {
+        "role": "marker",
+        "displayName": "Amber"
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White"
+      },
+      "secondary-snow": {
+        "role": "neutral",
+        "displayName": "Secondary Snow"
+      },
+      "muted-snow": {
+        "role": "neutral",
+        "displayName": "Muted Snow"
+      },
+      "accent-snow": {
+        "role": "neutral",
+        "displayName": "Accent Snow"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles as trail signs (36px phones, 48px from sm, 36px on short screens)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Queue heading and big counted numbers."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card, section, sheet and dialog titles; unit numbers at 17px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Card content inside the piste theme."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, inputs, menus, chips, toolbar."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Wish badges, year and field chips, facts lines."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-lift",
+        "value": "0 1px 0 rgb(19 33 58 / 4%), 0 8px 24px -16px rgb(19 33 58 / 25%)",
+        "purpose": "Piste cards and floating controls on the stage."
+      },
+      {
+        "name": "popover-lift",
+        "value": "0 1px 0 rgb(19 33 58 / 4%), 0 16px 32px -16px rgb(19 33 58 / 45%)",
+        "purpose": "House photo peek card."
+      },
+      {
+        "name": "hover-lift",
+        "value": "0 8px 18px -14px rgb(19 33 58 / 45%)",
+        "purpose": "Person card hover and focus."
+      },
+      {
+        "name": "queue-shelf",
+        "value": "0 -14px 30px -24px rgb(19 33 58 / 35%)",
+        "purpose": "Top edge of the docked queue."
+      },
+      {
+        "name": "well",
+        "value": "inset 0 0 0 1px #e1e9f2",
+        "purpose": "Quiet grouped area on #f4f8fb."
+      },
+      {
+        "name": "drop-target",
+        "value": "0 0 0 2px #1f6feb, 0 0 0 7px rgb(31 111 235 / 22%), 0 0 30px 8px rgb(31 111 235 / 35%)",
+        "purpose": "Window under a drag."
+      },
+      {
+        "name": "window-lit",
+        "value": "inset 0 0 0 1px #f1dca4, inset 0 0 18px rgb(255 196 87 / 30%)",
+        "purpose": "Full apartment glow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "120ms ease",
+        "purpose": "Hover, border, shadow and opacity changes on cards, windows and faces."
+      },
+      {
+        "name": "face-flight",
+        "value": "620ms; cubic-bezier(.22, 1, .36, 1) then ease-in-out, overshoot to scale 1.16 at 72%",
+        "purpose": "A moved face flies to its new slot for everyone; off under reduced motion."
+      },
+      {
+        "name": "snow-burst",
+        "value": "900ms cubic-bezier(0.2, 0.7, 0.3, 1)",
+        "purpose": "Snow puff when a window fills with happy people; hidden under reduced motion."
+      },
+      {
+        "name": "progress",
+        "value": "width 500ms",
+        "purpose": "Placed/beds progress bar."
+      },
+      {
+        "name": "cursor-fade",
+        "value": "opacity 200ms",
+        "purpose": "Collaborator cursors appearing and leaving."
+      },
+      {
+        "name": "popover-in",
+        "value": "fade-in + zoom-in-95, 150ms",
+        "purpose": "House photo peek."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "40rem"
+      },
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "short",
+        "value": "max-height: 50rem"
+      },
+      {
+        "name": "coarse",
+        "value": "pointer: coarse"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Square sign-ink button for the main action.",
+      "html": "<button class=\"ds-btn\">Exportera</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:32px;padding:0 10px;border:1px solid transparent;border-radius:0;background:#13213a;color:#fff;font:500 12px/1.33 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn:hover{background:rgb(19 33 58/80%)}.ds-btn:focus-visible{outline:none;border-color:#1f6feb;box-shadow:0 0 0 1px rgb(31 111 235/50%)}.ds-btn:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary toolbar action on snow.",
+      "html": "<button class=\"ds-btn-outline\">Importera</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;height:32px;padding:0 10px;border:1px solid #d9e3ee;border-radius:0;background:#f5f8fb;color:#13213a;font:500 12px/1.33 'Instrument Sans',system-ui,sans-serif;cursor:pointer}.ds-btn-outline:hover{background:#eef3f8}.ds-btn-outline:focus-visible{outline:none;border-color:#1f6feb;box-shadow:0 0 0 1px rgb(31 111 235/50%)}.ds-btn-outline:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Square text field.",
+      "html": "<input class=\"ds-input\" placeholder=\"Sök\">",
+      "css": ".ds-input{height:32px;padding:4px 10px;border:1px solid #cfdae7;border-radius:0;background:transparent;color:#13213a;font:400 12px 'Instrument Sans',system-ui,sans-serif;outline:none}.ds-input::placeholder{color:#5a6a82}.ds-input:focus-visible{border-color:#1f6feb;box-shadow:0 0 0 1px rgb(31 111 235/50%)}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White square card lifted off the snow, trail-sign title.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Biljetter</div><p>Kortets innehåll.</p></div>",
+      "css": ".ds-card{background:#fff;color:#13213a;padding:16px;border-radius:0;box-shadow:0 0 0 1px rgb(19 33 58/10%),0 1px 0 rgb(19 33 58 / 4%), 0 8px 24px -16px rgb(19 33 58 / 25%);font:400 13px/1.625 'Instrument Sans',system-ui,sans-serif;max-width:280px}.ds-card-title{font:800 18px/1.1 'Big Shoulders Display','Instrument Sans',sans-serif;text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px}.ds-card p{margin:0}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip-on",
+      "description": "Square toggle with a count; on is sign-ink.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Alla <small>12</small></button> <button class=\"ds-chip\" aria-pressed=\"false\">D-25 <small>4</small></button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #cfdae7;border-radius:0;background:#fff;color:#13213a;font:500 12px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-chip small{font-size:11px;color:#5a6a82;font-variant-numeric:tabular-nums}.ds-chip:hover{background:#eef3f8}.ds-chip[aria-pressed=true]{background:#13213a;border-color:#13213a;color:#fff}.ds-chip[aria-pressed=true] small{color:#b9c6d6}.ds-chip:focus-visible{outline:2px solid #1f6feb;outline-offset:1px}.ds-chip:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Sidebar Sign",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Arrow-shaped navigation sign; active fills with the section colour.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-sign\" href=\"#\">Översikt</a><a class=\"ds-sign is-active\" href=\"#\">Boende</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:6px;background:#eef4fa;padding:12px;width:220px}.ds-sign{display:flex;align-items:center;height:36px;padding:0 24px 0 10px;background:#fff;color:#13213a;text-decoration:none;font:800 17px/1 'Big Shoulders Display','Instrument Sans',sans-serif;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 1px 0 rgba(19,33,58,.12);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}.ds-sign:hover{background:color-mix(in srgb,#1f6feb 10%,white)}.ds-sign:focus-visible{outline:2px solid #1f6feb;outline-offset:-2px}.ds-sign:active{background:color-mix(in srgb,#1f6feb 16%,white)}.ds-sign.is-active{background:#1f6feb;color:#fff}"
+    },
+    {
+      "name": "Person Card",
+      "kind": "card",
+      "refersTo": "person-card",
+      "description": "A queued person: face, name, year chip, wish badge, grip.",
+      "html": "<button class=\"ds-pc-btn\"><div class=\"ds-pc\"><div class=\"ds-pc-row\"><span class=\"ds-face\">AB</span><div class=\"ds-pc-text\"><b>Förnamn Efternamn</b><span class=\"ds-pc-meta\"><span class=\"ds-year\">D-25</span><span class=\"ds-wish\"><i></i>2</span></span></div></div></div></button>",
+      "css": ".ds-pc-btn{all:unset;cursor:grab}.ds-pc{position:relative;display:flex;flex-direction:column;justify-content:center;width:11rem;height:4.75rem;box-sizing:border-box;border:1px solid #d9e3ee;background:#fff;padding:8px 10px;color:#13213a;box-shadow:0 1px 0 rgb(19 33 58/4%);font-family:'Instrument Sans',system-ui,sans-serif;transition:box-shadow 120ms ease,border-color 120ms ease}.ds-pc::after{content:'';position:absolute;top:10px;right:6px;width:6px;height:10px;background:radial-gradient(circle,#a9bacd 1px,transparent 1.4px) 0 0/3px 3.4px}.ds-pc-btn:hover .ds-pc,.ds-pc-btn:focus-visible .ds-pc{border-color:#b9c8d8;box-shadow:0 8px 18px -14px rgb(19 33 58/45%)}.ds-pc-btn:focus-visible .ds-pc{outline:2px solid #1f6feb;outline-offset:1px}.ds-pc-btn:active{cursor:grabbing}.ds-pc-row{display:flex;align-items:center;gap:10px}.ds-face{display:grid;place-items:center;width:34px;height:34px;border-radius:9999px;background:#dbe7f5;font-weight:600;font-size:12px}.ds-pc-text{display:flex;flex-direction:column;gap:4px;min-width:0}.ds-pc-text b{font-size:13px;line-height:1.25;font-weight:600}.ds-pc-meta{display:flex;align-items:center;gap:6px}.ds-year{background:color-mix(in srgb,#1f6feb 11%,white);color:color-mix(in srgb,#1f6feb 80%,#13213a);padding:0 .3rem;font-size:11px;font-weight:600;letter-spacing:.02em;line-height:1rem}.ds-wish{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;line-height:1;color:#5a6a82}.ds-wish i{width:6px;height:6px;border-radius:9999px;background:currentColor}"
+    },
+    {
+      "name": "Facade Window",
+      "kind": "custom",
+      "refersTo": "housing-unit-full",
+      "description": "Apartment windows in a floor band, lit by fill state, with bed slots.",
+      "html": "<div class=\"ds-floor\"><div class=\"ds-unit\" data-fill=\"empty\" tabindex=\"0\"><b>301</b><div class=\"ds-slots\"><i class=\"ds-slot\"></i><i class=\"ds-slot\"></i></div></div><div class=\"ds-unit\" tabindex=\"0\"><b>302</b><div class=\"ds-slots\"><span class=\"ds-occ\"></span><i class=\"ds-slot\"></i><i class=\"ds-slot ds-extra\"></i></div></div><div class=\"ds-unit\" data-fill=\"full\" tabindex=\"0\"><b>303</b><div class=\"ds-slots\"><span class=\"ds-occ\"></span><span class=\"ds-occ\"></span></div></div></div>",
+      "css": ".ds-floor{display:flex;gap:6px;padding:6px 10px;background:#8b5a33;box-shadow:0 0 0 1.5px #13213a;width:max-content}.ds-unit{display:flex;flex-direction:column;gap:4px;min-width:5.5rem;background:#fff;padding:5px 7px 7px;border-radius:2px;box-shadow:inset 0 0 0 1px #d9e3ee;transition:box-shadow 120ms ease;cursor:pointer}.ds-unit b{font:800 17px/1 'Big Shoulders Display','Instrument Sans',sans-serif;color:#13213a}.ds-unit[data-fill=empty]{background:#e2eaf3;box-shadow:inset 0 0 0 1px #cbd7e4}.ds-unit[data-fill=full]{background:#fff5d9;box-shadow:inset 0 0 0 1px #f1dca4,inset 0 0 18px rgb(255 196 87/30%)}.ds-unit:hover{box-shadow:inset 0 0 0 1.5px #13213a}.ds-unit:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}.ds-unit:active{box-shadow:0 0 0 2px #1f6feb,0 0 0 7px rgb(31 111 235/22%)}.ds-slots{display:flex;gap:3px;align-items:center}.ds-slot{width:24px;height:24px;box-sizing:border-box;border-radius:9999px;border:1.5px dashed #a9bacd}.ds-unit[data-fill=empty] .ds-slot{border-color:#93a7bd}.ds-slot.ds-extra{width:18px;height:18px;border-radius:4px;border-color:#b98a62;margin-left:2px}.ds-occ{width:24px;height:24px;border-radius:9999px;background:#dcefe3}"
+    },
+    {
+      "name": "Building Sign",
+      "kind": "custom",
+      "refersTo": "housing-sign",
+      "description": "Wooden arrow sign naming a building with its placed/beds count.",
+      "html": "<span class=\"ds-wood\"><b>Hus A</b><small>4/6</small></span>",
+      "css": ".ds-wood{display:inline-flex;align-items:baseline;gap:8px;background:#8b5a33;color:#fff;padding:.3rem 1.25rem .3rem .6rem;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);white-space:nowrap}.ds-wood b{font:800 14px/1 'Big Shoulders Display','Instrument Sans',sans-serif;text-transform:uppercase;letter-spacing:.03em}.ds-wood small{font:600 10.5px 'Instrument Sans',sans-serif;color:#f1e4d6}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Sunny Day on the Piste",
+    "overview": "The dashboard (`/dashboard`, the `[data-piste]` theme set on `<html>` so dialogs, menus and toasts inherit it) is a bright day in Åre: snow-white surfaces, navy ink lettered like a piste sign, and the piste-difficulty colours used as markers rather than decoration. Headings are condensed uppercase trail signs; everything else is a calm, compact sans. Corners are square, shadows are soft lifts off the snow, and the theme is always light.\n\nThe housing board (`/dashboard/boende`) pushes the same world into illustration: every rented building is a drawn front elevation standing in a sky gradient on a ground line, apartments are windows that light up as people move in, faces sit in bed slots, and a wooden arrow sign names each building. The illustration is made from the same tokens as the forms around it, so the board and the admin pages read as one place.\n\nThe landing page (`/`) has its own night-sky look and shares only the font families (Big Shoulders Display, Instrument Sans, IBM Plex Mono); it does not use the piste tokens. Outside the piste theme, the shadcn defaults (`:root`/`.dark` OKLCH neutrals, JetBrains Mono as the base font) still apply.",
+    "keyCharacteristics": [
+      "Snow surfaces, navy sign ink, piste colours as state markers.",
+      "Trail-sign headings (Big Shoulders Display 800, uppercase, 0.03em) over Instrument Sans UI.",
+      "Square corners on every control and container (shadcn base-lyra, `rounded-none`).",
+      "Soft navy-tinted lifts instead of borders-plus-shadows; inset wells for grouping.",
+      "On the board: buildings as elevations, apartments as windows, people as faces."
+    ],
+    "rules": [
+      {
+        "name": "The Marker Rule",
+        "body": "Green, blue and red are state, never ornament: green means good or met, blue means selected, focused or incoming, red means over or broken. A new surface that needs a colour for decoration uses ink, snow or wood.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint Rule",
+        "body": "Chips coloured from the marker set take their colour through a `--c` custom property and mix it toward white for fill (11%) or border (35%) and toward ink for text (80–85%); no chip uses its marker colour at full strength as a fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Trail-Sign Rule",
+        "body": "Every heading in the dashboard is a `trail-sign` (Big Shoulders Display 800, uppercase, 0.03em tracking, line-height 1); body and control text never go uppercase. Numbers that count things use `tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lift-Off-Snow Rule",
+        "body": "Shadows are navy at low alpha with a negative spread, so they read as a soft lift under the element, never a hard edge or offset block.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** set headings with `trail-sign` (Big Shoulders Display 800, uppercase, 0.03em); for sheet and dialog titles, add the class so the unlayered rule overrides shadcn's baked mono `font-heading`.",
+      "**Do** keep every control and container square (`rounded-none`); reserve circles for faces, slots and dots.",
+      "**Do** use piste green, blue and red only as state markers, per the Marker Rule.",
+      "**Do** tint marker-coloured chips through `--c` with `color-mix` toward white and ink.",
+      "**Do** use the card lift (`0 1px 0 rgb(19 33 58 / 4%), 0 8px 24px -16px rgb(19 33 58 / 25%)`) for floating white surfaces on snow.",
+      "**Do** keep 120ms ease for hover and state transitions, and switch off the face flight and snow burst under `prefers-reduced-motion`.",
+      "**Do** give touch targets their coarse-pointer sizes (40px controls, a 5px hit margin around faces)."
+    ],
+    "donts": [
+      "**Don't** use the dark theme inside `[data-piste]`; the piste theme is always light.",
+      "**Don't** round buttons, inputs, cards or chips.",
+      "**Don't** use hard offset shadows or heavy borders to separate areas; use a well or the card lift.",
+      "**Don't** colour decorative elements green, blue or red."
+    ]
+  }
+}

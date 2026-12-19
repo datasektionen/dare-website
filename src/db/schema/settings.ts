@@ -31,6 +31,8 @@ export const siteSettings = pgTable(
     puckopistSaving: boolean().notNull().default(true),
     /** A link to the game in the start page's menu. */
     puckopistInNav: boolean().notNull().default(false),
+    /** Boende: placing everyone in the apartments, in the dashboard. */
+    housingEnabled: boolean().notNull().default(true),
     /** Flagged runs wait for an admin before showing on the leaderboard. */
     puckopistHoldFlagged: boolean().notNull().default(true),
     /** The leaderboard only counts runs from here on (set by resetting it). */
@@ -70,7 +72,9 @@ export const ticketUrlChanges = pgTable("ticket_url_changes", {
 /** Audit log of features being switched on and off. */
 export const featureChanges = pgTable("feature_changes", {
   id: serial().primaryKey(),
-  feature: text({ enum: ["battle", "ticketRelease", "puckopist"] }).notNull(),
+  feature: text({
+    enum: ["battle", "ticketRelease", "puckopist", "housing"],
+  }).notNull(),
   enabled: boolean().notNull(),
   changedBy: text().notNull(),
   changedByName: text().notNull(),

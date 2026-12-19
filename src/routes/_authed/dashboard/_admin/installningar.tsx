@@ -1,5 +1,6 @@
 import {
   ArrowSquareOutIcon,
+  HouseLineIcon,
   type Icon,
   PersonSimpleSkiIcon,
 } from "@phosphor-icons/react"
@@ -41,7 +42,11 @@ const FEATURES: {
   /** Matches the feature's marker (or icon) in the sidebar. */
   piste?: Piste
   icon?: Icon
-  to: "/dashboard/battle" | "/dashboard/biljettslapp" | "/dashboard/puckopist"
+  to:
+    | "/dashboard/battle"
+    | "/dashboard/biljettslapp"
+    | "/dashboard/puckopist"
+    | "/dashboard/boende"
   description: string
   whenOff: string
 }[] = [
@@ -67,6 +72,14 @@ const FEATURES: {
     to: "/dashboard/puckopist",
     description: "Skidspelet på /game med topplista.",
     whenOff: "Topplistan finns kvar.",
+  },
+  {
+    feature: "housing",
+    icon: HouseLineIcon,
+    to: "/dashboard/boende",
+    description:
+      "Boendeplaceringen: alla deltagare, boendena från SkiStar och önskemålen, live för hela staben.",
+    whenOff: "Placeringen finns kvar.",
   },
 ]
 

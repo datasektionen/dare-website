@@ -36,5 +36,7 @@ declare module "@tanstack/react-router" {
     piste?: boolean
     /** Page name, shown in the dashboard breadcrumbs. */
     title?: string
+    /** Dashboard page that uses the full width (no max width). */
+    wide?: boolean
   }
 }

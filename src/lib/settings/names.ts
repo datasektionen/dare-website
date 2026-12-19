@@ -4,4 +4,5 @@ export const FEATURE_NAMES: Record<Feature, string> = {
   battle: "Jäger vs Minttu",
   ticketRelease: "Biljettsläpp",
   puckopist: "Puckopist",
+  housing: "Boende",
 }

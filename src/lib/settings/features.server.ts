@@ -10,6 +10,8 @@ export type Features = {
   ticketRelease: boolean
   /** Puckopist: /game, its leaderboard and its dashboard page. */
   puckopist: boolean
+  /** Boende: the housing placement board in the dashboard. */
+  housing: boolean
 }
 export type Feature = keyof Features
 
@@ -18,6 +20,7 @@ export const DEFAULT_FEATURES: Features = {
   battle: false,
   ticketRelease: true,
   puckopist: true,
+  housing: true,
 }
 
 /**
@@ -30,6 +33,7 @@ export async function readFeatures(): Promise<Features> {
       battle: siteSettings.battleEnabled,
       ticketRelease: siteSettings.ticketReleaseEnabled,
       puckopist: siteSettings.puckopistEnabled,
+      housing: siteSettings.housingEnabled,
     })
     .from(siteSettings)
     .where(eq(siteSettings.id, 1))

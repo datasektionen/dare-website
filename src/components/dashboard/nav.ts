@@ -1,4 +1,9 @@
-import { GearIcon, type Icon, PersonSimpleSkiIcon } from "@phosphor-icons/react"
+import {
+  GearIcon,
+  HouseLineIcon,
+  type Icon,
+  PersonSimpleSkiIcon,
+} from "@phosphor-icons/react"
 import type { Feature } from "@/lib/settings/features.server"
 import type { Piste } from "./piste-mark"
 
@@ -10,6 +15,7 @@ export type NavItem = {
     | "/dashboard/aktivitet"
     | "/dashboard/installningar"
     | "/dashboard/puckopist"
+    | "/dashboard/boende"
   label: string
   /** Main pages are marked like pistes on a trail map. */
   piste?: Piste
@@ -57,6 +63,13 @@ export const FEATURES: NavItem[] = [
     icon: PersonSimpleSkiIcon,
     admin: true,
     feature: "puckopist",
+  },
+  {
+    to: "/dashboard/boende",
+    label: "Boende",
+    icon: HouseLineIcon,
+    admin: true,
+    feature: "housing",
   },
 ]
 

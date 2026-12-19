@@ -27,10 +27,16 @@ import { Route as AuthedDashboardBattleRouteImport } from './routes/_authed/dash
 import { Route as AuthedDashboardProfilRouteImport } from './routes/_authed/dashboard/profil'
 import { Route as ApiAvatarKthidRouteImport } from './routes/api/avatar/$kthid'
 import { Route as ApiBattleEventsRouteImport } from './routes/api/battle/events'
+import { Route as ApiBoendeDocumentsRouteImport } from './routes/api/boende/documents'
+import { Route as ApiBoendeEventsRouteImport } from './routes/api/boende/events'
+import { Route as ApiBoendeFlareRouteImport } from './routes/api/boende/flare'
+import { Route as ApiBoendePresenceRouteImport } from './routes/api/boende/presence'
 import { Route as AuthedDashboardAdminAktivitetRouteImport } from './routes/_authed/dashboard/_admin/aktivitet'
 import { Route as AuthedDashboardAdminBiljettslappRouteImport } from './routes/_authed/dashboard/_admin/biljettslapp'
+import { Route as AuthedDashboardAdminBoendeRouteImport } from './routes/_authed/dashboard/_admin/boende'
 import { Route as AuthedDashboardAdminInstallningarRouteImport } from './routes/_authed/dashboard/_admin/installningar'
 import { Route as AuthedDashboardAdminPuckopistRouteImport } from './routes/_authed/dashboard/_admin/puckopist'
+import { Route as ApiBoendeDocumentsIdRouteImport } from './routes/api/boende/documents.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -120,6 +126,26 @@ const ApiBattleEventsRoute = ApiBattleEventsRouteImport.update({
   path: '/api/battle/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBoendeDocumentsRoute = ApiBoendeDocumentsRouteImport.update({
+  id: '/api/boende/documents',
+  path: '/api/boende/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBoendeEventsRoute = ApiBoendeEventsRouteImport.update({
+  id: '/api/boende/events',
+  path: '/api/boende/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBoendeFlareRoute = ApiBoendeFlareRouteImport.update({
+  id: '/api/boende/flare',
+  path: '/api/boende/flare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBoendePresenceRoute = ApiBoendePresenceRouteImport.update({
+  id: '/api/boende/presence',
+  path: '/api/boende/presence',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedDashboardAdminAktivitetRoute =
   AuthedDashboardAdminAktivitetRouteImport.update({
     id: '/aktivitet',
@@ -130,6 +156,12 @@ const AuthedDashboardAdminBiljettslappRoute =
   AuthedDashboardAdminBiljettslappRouteImport.update({
     id: '/biljettslapp',
     path: '/biljettslapp',
+    getParentRoute: () => AuthedDashboardAdminRoute,
+  } as any)
+const AuthedDashboardAdminBoendeRoute =
+  AuthedDashboardAdminBoendeRouteImport.update({
+    id: '/boende',
+    path: '/boende',
     getParentRoute: () => AuthedDashboardAdminRoute,
   } as any)
 const AuthedDashboardAdminInstallningarRoute =
@@ -144,6 +176,11 @@ const AuthedDashboardAdminPuckopistRoute =
     path: '/puckopist',
     getParentRoute: () => AuthedDashboardAdminRoute,
   } as any)
+const ApiBoendeDocumentsIdRoute = ApiBoendeDocumentsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiBoendeDocumentsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -161,11 +198,17 @@ export interface FileRoutesByFullPath {
   '/dashboard/profil': typeof AuthedDashboardProfilRoute
   '/api/avatar/$kthid': typeof ApiAvatarKthidRoute
   '/api/battle/events': typeof ApiBattleEventsRoute
+  '/api/boende/documents': typeof ApiBoendeDocumentsRouteWithChildren
+  '/api/boende/events': typeof ApiBoendeEventsRoute
+  '/api/boende/flare': typeof ApiBoendeFlareRoute
+  '/api/boende/presence': typeof ApiBoendePresenceRoute
   '/dashboard/': typeof AuthedDashboardIndexRoute
   '/dashboard/aktivitet': typeof AuthedDashboardAdminAktivitetRoute
   '/dashboard/biljettslapp': typeof AuthedDashboardAdminBiljettslappRoute
+  '/dashboard/boende': typeof AuthedDashboardAdminBoendeRoute
   '/dashboard/installningar': typeof AuthedDashboardAdminInstallningarRoute
   '/dashboard/puckopist': typeof AuthedDashboardAdminPuckopistRoute
+  '/api/boende/documents/$id': typeof ApiBoendeDocumentsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -183,10 +226,16 @@ export interface FileRoutesByTo {
   '/dashboard/profil': typeof AuthedDashboardProfilRoute
   '/api/avatar/$kthid': typeof ApiAvatarKthidRoute
   '/api/battle/events': typeof ApiBattleEventsRoute
+  '/api/boende/documents': typeof ApiBoendeDocumentsRouteWithChildren
+  '/api/boende/events': typeof ApiBoendeEventsRoute
+  '/api/boende/flare': typeof ApiBoendeFlareRoute
+  '/api/boende/presence': typeof ApiBoendePresenceRoute
   '/dashboard/aktivitet': typeof AuthedDashboardAdminAktivitetRoute
   '/dashboard/biljettslapp': typeof AuthedDashboardAdminBiljettslappRoute
+  '/dashboard/boende': typeof AuthedDashboardAdminBoendeRoute
   '/dashboard/installningar': typeof AuthedDashboardAdminInstallningarRoute
   '/dashboard/puckopist': typeof AuthedDashboardAdminPuckopistRoute
+  '/api/boende/documents/$id': typeof ApiBoendeDocumentsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -207,11 +256,17 @@ export interface FileRoutesById {
   '/_authed/dashboard/profil': typeof AuthedDashboardProfilRoute
   '/api/avatar/$kthid': typeof ApiAvatarKthidRoute
   '/api/battle/events': typeof ApiBattleEventsRoute
+  '/api/boende/documents': typeof ApiBoendeDocumentsRouteWithChildren
+  '/api/boende/events': typeof ApiBoendeEventsRoute
+  '/api/boende/flare': typeof ApiBoendeFlareRoute
+  '/api/boende/presence': typeof ApiBoendePresenceRoute
   '/_authed/dashboard/': typeof AuthedDashboardIndexRoute
   '/_authed/dashboard/_admin/aktivitet': typeof AuthedDashboardAdminAktivitetRoute
   '/_authed/dashboard/_admin/biljettslapp': typeof AuthedDashboardAdminBiljettslappRoute
+  '/_authed/dashboard/_admin/boende': typeof AuthedDashboardAdminBoendeRoute
   '/_authed/dashboard/_admin/installningar': typeof AuthedDashboardAdminInstallningarRoute
   '/_authed/dashboard/_admin/puckopist': typeof AuthedDashboardAdminPuckopistRoute
+  '/api/boende/documents/$id': typeof ApiBoendeDocumentsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -231,11 +286,17 @@ export interface FileRouteTypes {
     | '/dashboard/profil'
     | '/api/avatar/$kthid'
     | '/api/battle/events'
+    | '/api/boende/documents'
+    | '/api/boende/events'
+    | '/api/boende/flare'
+    | '/api/boende/presence'
     | '/dashboard/'
     | '/dashboard/aktivitet'
     | '/dashboard/biljettslapp'
+    | '/dashboard/boende'
     | '/dashboard/installningar'
     | '/dashboard/puckopist'
+    | '/api/boende/documents/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -253,10 +314,16 @@ export interface FileRouteTypes {
     | '/dashboard/profil'
     | '/api/avatar/$kthid'
     | '/api/battle/events'
+    | '/api/boende/documents'
+    | '/api/boende/events'
+    | '/api/boende/flare'
+    | '/api/boende/presence'
     | '/dashboard/aktivitet'
     | '/dashboard/biljettslapp'
+    | '/dashboard/boende'
     | '/dashboard/installningar'
     | '/dashboard/puckopist'
+    | '/api/boende/documents/$id'
   id:
     | '__root__'
     | '/'
@@ -276,11 +343,17 @@ export interface FileRouteTypes {
     | '/_authed/dashboard/profil'
     | '/api/avatar/$kthid'
     | '/api/battle/events'
+    | '/api/boende/documents'
+    | '/api/boende/events'
+    | '/api/boende/flare'
+    | '/api/boende/presence'
     | '/_authed/dashboard/'
     | '/_authed/dashboard/_admin/aktivitet'
     | '/_authed/dashboard/_admin/biljettslapp'
+    | '/_authed/dashboard/_admin/boende'
     | '/_authed/dashboard/_admin/installningar'
     | '/_authed/dashboard/_admin/puckopist'
+    | '/api/boende/documents/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -297,6 +370,10 @@ export interface RootRouteChildren {
   BattleMetatvRoute: typeof BattleMetatvRoute
   ApiAvatarKthidRoute: typeof ApiAvatarKthidRoute
   ApiBattleEventsRoute: typeof ApiBattleEventsRoute
+  ApiBoendeDocumentsRoute: typeof ApiBoendeDocumentsRouteWithChildren
+  ApiBoendeEventsRoute: typeof ApiBoendeEventsRoute
+  ApiBoendeFlareRoute: typeof ApiBoendeFlareRoute
+  ApiBoendePresenceRoute: typeof ApiBoendePresenceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -427,6 +504,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBattleEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/boende/documents': {
+      id: '/api/boende/documents'
+      path: '/api/boende/documents'
+      fullPath: '/api/boende/documents'
+      preLoaderRoute: typeof ApiBoendeDocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/boende/events': {
+      id: '/api/boende/events'
+      path: '/api/boende/events'
+      fullPath: '/api/boende/events'
+      preLoaderRoute: typeof ApiBoendeEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/boende/flare': {
+      id: '/api/boende/flare'
+      path: '/api/boende/flare'
+      fullPath: '/api/boende/flare'
+      preLoaderRoute: typeof ApiBoendeFlareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/boende/presence': {
+      id: '/api/boende/presence'
+      path: '/api/boende/presence'
+      fullPath: '/api/boende/presence'
+      preLoaderRoute: typeof ApiBoendePresenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authed/dashboard/_admin/aktivitet': {
       id: '/_authed/dashboard/_admin/aktivitet'
       path: '/aktivitet'
@@ -439,6 +544,13 @@ declare module '@tanstack/react-router' {
       path: '/biljettslapp'
       fullPath: '/dashboard/biljettslapp'
       preLoaderRoute: typeof AuthedDashboardAdminBiljettslappRouteImport
+      parentRoute: typeof AuthedDashboardAdminRoute
+    }
+    '/_authed/dashboard/_admin/boende': {
+      id: '/_authed/dashboard/_admin/boende'
+      path: '/boende'
+      fullPath: '/dashboard/boende'
+      preLoaderRoute: typeof AuthedDashboardAdminBoendeRouteImport
       parentRoute: typeof AuthedDashboardAdminRoute
     }
     '/_authed/dashboard/_admin/installningar': {
@@ -455,12 +567,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedDashboardAdminPuckopistRouteImport
       parentRoute: typeof AuthedDashboardAdminRoute
     }
+    '/api/boende/documents/$id': {
+      id: '/api/boende/documents/$id'
+      path: '/$id'
+      fullPath: '/api/boende/documents/$id'
+      preLoaderRoute: typeof ApiBoendeDocumentsIdRouteImport
+      parentRoute: typeof ApiBoendeDocumentsRoute
+    }
   }
 }
 
 interface AuthedDashboardAdminRouteChildren {
   AuthedDashboardAdminAktivitetRoute: typeof AuthedDashboardAdminAktivitetRoute
   AuthedDashboardAdminBiljettslappRoute: typeof AuthedDashboardAdminBiljettslappRoute
+  AuthedDashboardAdminBoendeRoute: typeof AuthedDashboardAdminBoendeRoute
   AuthedDashboardAdminInstallningarRoute: typeof AuthedDashboardAdminInstallningarRoute
   AuthedDashboardAdminPuckopistRoute: typeof AuthedDashboardAdminPuckopistRoute
 }
@@ -468,6 +588,7 @@ interface AuthedDashboardAdminRouteChildren {
 const AuthedDashboardAdminRouteChildren: AuthedDashboardAdminRouteChildren = {
   AuthedDashboardAdminAktivitetRoute: AuthedDashboardAdminAktivitetRoute,
   AuthedDashboardAdminBiljettslappRoute: AuthedDashboardAdminBiljettslappRoute,
+  AuthedDashboardAdminBoendeRoute: AuthedDashboardAdminBoendeRoute,
   AuthedDashboardAdminInstallningarRoute:
     AuthedDashboardAdminInstallningarRoute,
   AuthedDashboardAdminPuckopistRoute: AuthedDashboardAdminPuckopistRoute,
@@ -504,6 +625,17 @@ const AuthedRouteChildren: AuthedRouteChildren = {
 const AuthedRouteWithChildren =
   AuthedRoute._addFileChildren(AuthedRouteChildren)
 
+interface ApiBoendeDocumentsRouteChildren {
+  ApiBoendeDocumentsIdRoute: typeof ApiBoendeDocumentsIdRoute
+}
+
+const ApiBoendeDocumentsRouteChildren: ApiBoendeDocumentsRouteChildren = {
+  ApiBoendeDocumentsIdRoute: ApiBoendeDocumentsIdRoute,
+}
+
+const ApiBoendeDocumentsRouteWithChildren =
+  ApiBoendeDocumentsRoute._addFileChildren(ApiBoendeDocumentsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
@@ -518,6 +650,10 @@ const rootRouteChildren: RootRouteChildren = {
   BattleMetatvRoute: BattleMetatvRoute,
   ApiAvatarKthidRoute: ApiAvatarKthidRoute,
   ApiBattleEventsRoute: ApiBattleEventsRoute,
+  ApiBoendeDocumentsRoute: ApiBoendeDocumentsRouteWithChildren,
+  ApiBoendeEventsRoute: ApiBoendeEventsRoute,
+  ApiBoendeFlareRoute: ApiBoendeFlareRoute,
+  ApiBoendePresenceRoute: ApiBoendePresenceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

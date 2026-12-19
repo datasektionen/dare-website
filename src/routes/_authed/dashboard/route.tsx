@@ -27,6 +27,7 @@ import { battleQuery } from "@/lib/battle/queries"
 import { useBattleStream } from "@/lib/battle/use-battle-stream"
 import { featuresQuery } from "@/lib/settings/queries"
 import { ticketReleaseQuery } from "@/lib/ticket-release/queries"
+import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/_authed/dashboard")({
   // Always the piste theme (a sunny ski day), whatever the site theme is.
@@ -82,6 +83,9 @@ function Breadcrumbs() {
 function DashboardLayout() {
   const { user } = Route.useRouteContext()
   const { data: features } = useSuspenseQuery(featuresQuery)
+  const wide = useMatches({
+    select: (matches) => matches.some((m) => m.staticData.wide),
+  })
 
   return (
     <TooltipProvider>
@@ -90,7 +94,7 @@ function DashboardLayout() {
       <SidebarProvider>
         {(user.isAdmin || user.isJudge) && features.battle && <LiveBattle />}
         <AppSidebar user={user} />
-        <SidebarInset className="bg-transparent">
+        <SidebarInset className="min-w-0 bg-transparent">
           <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4 text-sidebar-foreground">
             <SidebarTrigger className="-ml-1" />
             <Separator
@@ -99,7 +103,12 @@ function DashboardLayout() {
             />
             <Breadcrumbs />
           </header>
-          <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+          <div
+            className={cn(
+              "mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-8",
+              !wide && "max-w-7xl"
+            )}
+          >
             <Outlet />
           </div>
         </SidebarInset>

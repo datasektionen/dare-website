@@ -71,6 +71,7 @@ area. Pages under `src/routes/_authed/dashboard/_admin/` are for admins only.
 | Jäger vs Minttu | admins, judges | Score the battle, who has scored most; admins also manage judges and reset                                     |
 | Biljettsläpp    | admins         | The ticket release time the landing page counts down to                                                        |
 | Puckopist       | admins         | The `/game` leaderboard: today's numbers, runs to review, hide/approve/remove runs, bans, saving on/off, reset |
+| Boende          | admins         | Place everyone in the apartments together, live (below)                                                        |
 | Aktivitet       | admins         | Everything admins have changed, filterable with tabs                                                           |
 | Inställningar   | admins         | Switch optional features on and off (below)                                                                    |
 
@@ -86,6 +87,7 @@ Switches are stored in `site_settings` and logged in `feature_changes`.
 | Biljettsläpp    | on      | The landing page stays, but without the countdown numbers |
 | Jäger vs Minttu | off     | `/battle` redirects to the start page                     |
 | Puckopist       | on      | `/game` redirects to the start page                       |
+| Boende          | on      | Hidden from the dashboard; the board's data is kept       |
 
 Profile pictures (avatars) come from `/api/avatar/<kthid>`, which looks them
 up in SSO's internal API (`SSO_API_URL`; SSO gets them from rfinger) and
@@ -115,6 +117,76 @@ The ticket release time is stored in `site_settings` (a single row), and every
 change is logged in `ticket_release_changes`. Until an admin sets a time,
 2 October 2026 21:00 is used. Times are entered and shown in Swedish time
 (`src/lib/time.ts`).
+
+## Boende (`/dashboard/boende`)
+
+dÅrestaben places everyone in the apartments by hand, together: every admin
+with the page open sees the others' cursors, what they're holding and every
+move as it happens. Nothing is placed automatically.
+- **Hus** draws each building as a front elevation with one window per
+  apartment and a circle per bed (a small square per extra bed). Drag faces
+  between windows and the queue (**Oplacerade**), or select people and pick a
+  house.
+  **Lista** is the same data as tables, for bulk changes. **Ctrl+Z** (or
+  **Ångra** in the toast) takes back the last move.
+- **Importera** takes the sheets as CSV/TSV or pasted rows, maps the columns
+  (name, year, up to five roommate wishes, other wishes, custom fields) and
+  updates people already on the board by name. Names it can't place are
+  linked by hand. SkiStar booking PDFs dropped there are attached to their
+  apartment, and their check-in, key pickup and return, cleaning, parking
+  and checkout list fill in the house (door codes are never copied). House
+  sheets can also bring square metres and any other column ("Mer info").
+- Wishes are matched to people by name. The unsure ones wait under **Namn att
+  koppla**, and the queue groups friends (capped at the biggest apartment).
+- **Para ihop** lists people who chose each other. Linked people always move
+  together, wherever one of them is dragged; **Dela på** unlinks them.
+- Tags (say `dkm`, `nlg`) are set from the selection bar or a person's
+  sheet, or imported from a column, and can be filtered and grouped on.
+- Faces: everyone's KTH account is looked up by name and year through SSO's
+  search (`SSO_API_URL`), so the board shows their rfinger picture. Unsure
+  matches wait under **Ansikten**.
+- SkiStar: a listing link fetches the apartment's photos, floor plan and
+  facts from SkiStar's public catalog (`src/lib/housing/skistar.server.ts`).
+  A building link is resolved to the apartment when SkiStar lists it;
+  otherwise the house shows the building's photos and the booking PDF.
+  Photos are loaded from SkiStar, not stored.
+- **Karta** puts the buildings on a map of Åre: a sign per building with
+  who lives there and its rating, the walk to Kabinbanan and the station,
+  and lines between friends in different buildings (**Isär**). A sign opens
+  the building's apartments, to drag people into. The map is OpenStreetMap
+  data (© OpenStreetMap contributors, ODbL) in `public/boende/aare-map.json`;
+  `bun scripts/aare-map.ts` fetches it again.
+- **Omdömen**: anyone can give an apartment 1 to 5 stars and a comment in its
+  sheet. The average shows on the windows, the map, the list (sortable) and
+  the export.
+- Together: click someone's face to follow them (their view, sheet and
+  pointer). **/** writes a message at your pointer, **1** to **6** send a
+  reaction and Alt-click points at something. Each quarter of everyone
+  placed gets a sign and a snowfall on every screen.
+- Shaky connection: moves are kept (also over a reload) and sent in order
+  once the server answers again, so the board looks moved straight away. A
+  pill by the title says **Sparar…**, **Offline** or **Når inte servern**
+  and how many moves are waiting. A text field that couldn't be saved turns
+  red and is sent again when the connection is back. Someone else's move to
+  the same person wins; you get a note about it.
+- On a phone the page scrolls, the queue stays at the bottom (tap
+  **Oplacerade** to fold it) and a long press picks a face up. Keyboard
+  shortcuts are off while a dialog or menu is open.
+- **Fält** adds custom fields (yes/no, choice, number, text) to people or
+  houses, shown as chips and usable as filters.
+- **Exportera** gives a CSV per person or per house, copies a table for
+  Sheets, or prints a list per house.
+
+Everything is in the `housing_*` tables, and every change is logged in
+`housing_events` (**Historik** on the board). Booking PDFs (which have door
+codes) are stored in `housing_documents` and only served to admins. Live
+updates use the same server-sent events and Postgres `LISTEN`/`NOTIFY` as
+`/battle` (`/api/boende/events`, cursors through `/api/boende/presence`,
+reactions through `/api/boende/flare`).
+
+The names and wishes are personal data: don't commit exports or sheets, and
+after the trip use **Radera allt** (in the ⋯ menu), which deletes the people,
+houses, files and the log.
 
 ## Jäger vs Minttu (`/battle`)
 
