@@ -21,6 +21,7 @@ import { FieldsDialog } from "./fields-dialog"
 import { ImportDialog } from "./import-dialog"
 import { SEE_THROUGH } from "./look"
 import { FacesDialog, PairsDialog, WishesDialog } from "./review-dialogs"
+import { SheetDialog } from "./sheet-dialog"
 
 export type DialogName =
   | "import"
@@ -31,6 +32,7 @@ export type DialogName =
   | "history"
   | "add-person"
   | "add-house"
+  | "sheet"
   | "reset-placements"
   | "reset-all"
 
@@ -263,10 +265,11 @@ export function Dialogs({
       <History {...props("history")} onUndo={onUndo} />
       <AddPerson {...props("add-person")} onOpenPerson={onOpenPerson} />
       <AddHouse {...props("add-house")} />
+      <SheetDialog {...props("sheet")} />
       <Confirm
         {...props("reset-placements")}
         title="Nollställ alla placeringar?"
-        description="Alla blir oplacerade. Personer, boenden och önskemål finns kvar."
+        description="Alla blir oplacerade. Personer, boenden och önskemål finns kvar. Placeringar i ett kopplat kalkylark kommer tillbaka."
         action="Nollställ"
         onConfirm={async () => {
           await resetBoard({ data: { what: "placements" } })

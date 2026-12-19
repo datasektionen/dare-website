@@ -37,6 +37,12 @@ import {
   tidyBundles,
   withBundles,
 } from "./ops.server"
+import {
+  linkSheet,
+  setSheetAlias,
+  sheetInfo,
+  unlinkSheet,
+} from "./sheet.server"
 import { buildingFromName } from "./table"
 import {
   type Actor,
@@ -1158,3 +1164,32 @@ export const resetBoard = createServerFn({ method: "POST" })
       reload: true,
     })
   })
+
+/** The Google Sheet: its script's token, last sync and names to link. */
+export const getSheetLink = createServerFn({ method: "GET" })
+  .middleware([housing])
+  .handler(() => sheetInfo())
+
+/** Makes the token the sheet's script signs in with. */
+export const linkSheetScript = createServerFn({ method: "POST" })
+  .middleware([housing])
+  .handler(({ context }) => linkSheet(actorOf(context.user)))
+
+/** Stops the sync: the script's token no longer works. */
+export const unlinkSheetScript = createServerFn({ method: "POST" })
+  .middleware([housing])
+  .handler(() => unlinkSheet())
+
+/**
+ * Who a name in the sheet is ("Bert", "Kungen"), from the next sync on:
+ * a person, 0 for not a person ("stab"), or null to forget it.
+ */
+export const setSheetName = createServerFn({ method: "POST" })
+  .middleware([housing])
+  .validator(
+    z.object({
+      name: z.string().trim().min(1).max(200),
+      personId: z.number().int().min(0).nullable(),
+    })
+  )
+  .handler(({ data }) => setSheetAlias(data.name, data.personId))

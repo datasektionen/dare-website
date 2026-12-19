@@ -17,6 +17,7 @@ import {
   QuestionIcon,
   SlidersHorizontalIcon,
   SmileyIcon,
+  TableIcon,
   TrashIcon,
   UploadSimpleIcon,
   UserCircleIcon,
@@ -699,6 +700,10 @@ export function Toolbar({
             <DropdownMenuItem onClick={() => open("faces")}>
               <UserCircleIcon />
               Ansikten
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => open("sheet")}>
+              <TableIcon />
+              Synka kalkylark
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={async () => {

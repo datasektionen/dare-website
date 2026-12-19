@@ -2,25 +2,25 @@
  * Boende ↔ Google Sheets: keeps staben's sheet and the board on
  * /dashboard/boende in step, right after each edit and every minute.
  *
- * The sheet has the say. New and changed houses, people and form answers go
- * to the board (an answer only adds wishes to someone on it). A name written in the placement tab (Boende, Person 1…) puts
- * that person there on the board, and taking it out of the sheet takes them
- * out. Placements made on the board are written into the placement tab
- * (into empty cells; nothing of staben's own is overwritten), as is the
- * "Placerad?" column unless it's a formula. Names the board can't place get
- * a note starting with "Boendetavlan:".
+ * The sheet has the say. New and changed houses and people go to the board,
+ * and a form answer adds wishes to someone on it. A name written in the
+ * placement tab (Boende, Person 1…) puts that person there on the board, and
+ * taking it out of the sheet takes them out. Placements made on the board
+ * are written into the placement tab (into empty cells; nothing of staben's
+ * own is overwritten), as is the "Placerad?" column unless it's a formula.
+ * Names the board can't place get a note starting with "Boendetavlan:", and
+ * are linked to someone (or set aside) under ⋯ → Synka kalkylark on the board.
  *
- * Setup, once, by someone who can edit the sheet (with a datasektionen.se
- * account, which has room for a sync every minute):
- * 1. Tillägg → Apps Script, paste this file over Code.gs and save.
- * 2. Projektinställningar → Skriptegenskaper: add
- *    BOENDE_URL   = https://xn--dre-ula.datasektionen.se/api/boende/sheet
- *    BOENDE_TOKEN = the same value as boende_sheet_token in Nomad
- * 3. Choose `install` and press Kör, and allow access. `uninstall` stops it.
+ * Setup: on the board, ⋯ → Synka kalkylark → Kopiera skriptet (it fills in the
+ * two lines below). In the sheet, Tillägg → Apps Script: paste it over
+ * everything in Code.gs and save, choose `install` and press Kör, and allow
+ * access. `uninstall` stops it.
  */
 
 // biome-ignore-all lint/correctness/noUnusedVariables: Apps Script calls them by name
 
+const BOENDE_URL = "https://xn--dre-ula.datasektionen.se/api/boende/sheet"
+const BOENDE_TOKEN = ""
 const NOTE = "Boendetavlan: "
 
 function install() {
@@ -42,22 +42,17 @@ function sync() {
   const lock = LockService.getScriptLock()
   if (!lock.tryLock(20000)) return
   try {
-    const props = PropertiesService.getScriptProperties()
-    const url = props.getProperty("BOENDE_URL")
-    const token = props.getProperty("BOENDE_TOKEN")
-    if (!url || !token)
-      throw new Error(
-        "Lägg till BOENDE_URL och BOENDE_TOKEN i skriptegenskaperna."
-      )
+    if (!BOENDE_TOKEN)
+      throw new Error("Kopiera skriptet från tavlan: ⋯ → Synka kalkylark.")
     const book = SpreadsheetApp.getActive()
     const tabs = book.getSheets().map((sheet) => ({
       name: sheet.getName(),
       values: sheet.getDataRange().getDisplayValues(),
     }))
-    const response = UrlFetchApp.fetch(url, {
+    const response = UrlFetchApp.fetch(BOENDE_URL, {
       method: "post",
       contentType: "application/json",
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${BOENDE_TOKEN}` },
       payload: JSON.stringify({ tabs }),
       muteHttpExceptions: true,
     })

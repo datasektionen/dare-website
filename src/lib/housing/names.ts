@@ -1,6 +1,7 @@
 /*
  * Matching names as people actually type them: "kalle svenson", "Gustav
- * Nordgen", "Josefin J", "Bertil Ekström" for Bertil “Bert” Ekström. Only
+ * Nordgen", "Josefin J", "Bertil Ekström" or just "Bert" for Bertil “Bert”
+ * Ekström. Only
  * exact matches (after tidying case, accents and punctuation) are taken
  * without asking; everything else is a suggestion for a person to confirm.
  */
@@ -31,9 +32,16 @@ function tokens(name: string) {
   return normalizeName(name).split(" ").filter(Boolean)
 }
 
-/** Quoted nicknames ("Bert") left out, for comparing first and last names. */
+// A nickname in a name: Bertil “Bert” Ekström, Bertil (Bert) Ekström.
+const NICKNAME = /[“”"'‘’«»][^“”"'‘’«»]*[“”"'‘’«»]|\([^()]*\)/g
+
+/** Nicknames left out, for comparing first and last names. */
 function withoutNickname(name: string) {
-  return name.replace(/[“”"'‘’«»][^“”"'‘’«»]*[“”"'‘’«»]/g, " ")
+  return name.replace(NICKNAME, " ")
+}
+
+function nicknamesOf(name: string) {
+  return (name.match(NICKNAME) ?? []).map(normalizeName).filter(Boolean)
 }
 
 function levenshtein(a: string, b: string) {
@@ -107,6 +115,9 @@ export function nameScore(typed: string, name: string): number {
     best = Math.max(best, 0.9)
   // Just a first name ("Ada"): only a weak hint.
   if (ta.length === 1 && tbAll.includes(ta[0])) best = Math.max(best, 0.6)
+  // Just the nickname ("Bert"), maybe misspelt: they go by it.
+  for (const nick of nicknamesOf(name))
+    best = Math.max(best, nick === a ? 0.9 : similarity(a, nick) * 0.9)
   return Math.min(best, 0.99)
 }
 

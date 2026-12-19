@@ -174,6 +174,49 @@ export function changedRows(
 }
 
 /**
+ * Names in the sheet that staben linked by hand on the board (aliases like
+ * "Bert" or "Kungen"), by normalised name. Id 0 is "not a person" ("stab").
+ */
+export type SheetAliases = Record<string, { id: number; name: string }>
+
+/** A name in the sheet the board couldn't place, for staben to link. */
+export type SheetName = {
+  name: string
+  tab: string
+  row: number
+  col: number
+  /** The closest person, if anyone is close. */
+  hint: number | null
+}
+
+const LINK_IT = "Koppla det på tavlan: ⋯ → Synka kalkylark."
+
+/** Who a name in the sheet is: a link made by hand first, then the name. */
+export function linkSheetName<T extends { id: number; name: string }>(
+  typed: string,
+  people: T[],
+  aliases: SheetAliases = {}
+) {
+  const alias = aliases[normalizeName(typed)]
+  if (alias && (alias.id === 0 || people.some((p) => p.id === alias.id)))
+    return {
+      sure: alias.id || null,
+      hits: [],
+      tied: false,
+      ignored: alias.id === 0,
+    }
+  return { ...linkName(typed, people), ignored: false }
+}
+
+/** What to say about a name that didn't link. */
+function unlinkedNote(link: ReturnType<typeof linkSheetName>) {
+  if (link.tied) return `Flera på tavlan heter nästan så. ${LINK_IT}`
+  if (link.hits[0])
+    return `Ingen på tavlan heter så. Menar du ${link.hits[0].item.name}? ${LINK_IT}`
+  return `Ingen på tavlan heter så. ${LINK_IT}`
+}
+
+/**
  * Who each row is, for people and form answers: whoever has that answer
  * already, the same name or one close match. A people row with nobody near
  * is a new person; anything unsure is left out with a note.
@@ -184,38 +227,34 @@ export function linkRows<
   table: SheetTable,
   plans: ColumnPlan[],
   rows: { row: string[]; number: number }[],
-  people: T[]
+  people: T[],
+  aliases: SheetAliases = {}
 ) {
   const nameCol = plans.findIndex((p) => p.role === "name")
   const timeCol = plans.findIndex((p) => p.role === "time")
   const notes: SheetNote[] = []
+  const unknown: SheetName[] = []
   const links = rows.map(({ row, number }): number | "new" | "skip" => {
     const name = (row[nameCol] ?? "").trim()
-    if (!name) return "skip"
+    if (!normalizeName(name)) return "skip"
     // An answer already on the board stays with whoever it was linked to,
     // also when that was done by hand.
     const at = timeCol < 0 ? null : parseTime(row[timeCol] ?? "")
     const answered =
       at && people.find((p) => p.respondedAt?.getTime() === at.getTime())
     if (answered) return answered.id
-    const link = linkName(name, people)
+    const link = linkSheetName(name, people, aliases)
     if (link.sure !== null) return link.sure
-    const skip = (note: string) => {
-      notes.push({ tab: table.tab, row: number, col: nameCol + 1, note })
-      return "skip" as const
-    }
-    if (link.tied)
-      return skip("Flera på tavlan heter nästan så. Skriv hela namnet.")
-    if (link.hits[0])
-      return skip(
-        `Ingen på tavlan heter så. Menar du ${link.hits[0].item.name}?`
-      )
-    // People come from the people tab; an answer only adds wishes.
-    if (table.kind === "responses")
-      return skip("Ingen på tavlan heter så, så svaret används inte.")
-    return "new"
+    if (link.ignored) return "skip"
+    // A people row with nobody near is someone new; an answer only adds
+    // wishes to someone on the board.
+    if (!link.tied && !link.hits[0] && table.kind !== "responses") return "new"
+    const cell = { tab: table.tab, row: number, col: nameCol + 1 }
+    notes.push({ ...cell, note: unlinkedNote(link) })
+    unknown.push({ ...cell, name, hint: link.hits[0]?.item.id ?? null })
+    return "skip"
   })
-  return { links, notes }
+  return { links, notes, unknown }
 }
 
 /** A house's row in the placement tab: its name and the person cells. */
@@ -264,16 +303,20 @@ export type SheetPlacements = {
   /** People named in rows for houses the board doesn't have: left alone. */
   held: Set<number>
   notes: SheetNote[]
+  /** Names that didn't link, for the board's list. */
+  unknown: SheetName[]
 }
 
 export function readPlacements(
   rows: PlacementRow[],
   houses: NamedHouse[],
-  people: PlacedPerson[]
+  people: PlacedPerson[],
+  aliases: SheetAliases = {}
 ): SheetPlacements {
   const placed: SheetPlacements["placed"] = new Map()
   const held = new Set<number>()
   const notes: SheetNote[] = []
+  const unknown: SheetName[] = []
   const note = (c: Cell, text: string) =>
     notes.push({ tab: c.tab, row: c.row, col: c.col, note: text })
   const houseName = (id: number) => houses.find((h) => h.id === id)?.name
@@ -290,16 +333,19 @@ export function readPlacements(
     if (name && !house) note(r.house, "Tavlan har inget boende som heter så.")
     for (const c of r.people) {
       const typed = c.value.trim()
-      if (!typed) continue
-      const link = linkName(typed, people)
+      // Marks like "-" or "?" are staben's own.
+      if (!normalizeName(typed)) continue
+      const link = linkSheetName(typed, people, aliases)
+      if (link.ignored) continue
       if (link.sure === null) {
-        if (link.tied) note(c, "Flera på tavlan heter nästan så.")
-        else if (link.hits[0])
-          note(
-            c,
-            `Ingen på tavlan heter så. Menar du ${link.hits[0].item.name}?`
-          )
-        // Anything else ("stab", "DKM knattar?") is staben's own note.
+        note(c, unlinkedNote(link))
+        unknown.push({
+          tab: c.tab,
+          row: c.row,
+          col: c.col,
+          name: typed,
+          hint: link.hits[0]?.item.id ?? null,
+        })
         continue
       }
       if (!house) {
@@ -314,7 +360,7 @@ export function readPlacements(
       placed.set(link.sure, { houseId: house.id, cell: c })
     }
   }
-  return { placed, held, notes }
+  return { placed, held, notes, unknown }
 }
 
 /** Per person: where the sheet and the board last agreed, and what was written. */
@@ -492,7 +538,8 @@ export function placementWrites({
  */
 export function placedWrites(
   table: SheetTable,
-  people: { id: number; name: string; houseId: number | null }[]
+  people: { id: number; name: string; houseId: number | null }[],
+  aliases: SheetAliases = {}
 ): SheetWrite[] {
   const col = table.headers.findIndex((h) =>
     normalizeName(h).startsWith("placerad")
@@ -505,7 +552,7 @@ export function placedWrites(
   table.rows.forEach((row, i) => {
     const name = row[nameCol]?.trim()
     if (!name) return
-    const link = linkName(name, people)
+    const link = linkSheetName(name, people, aliases)
     const person = people.find((p) => p.id === link.sure)
     if (!person) return
     const current = row[col] ?? ""

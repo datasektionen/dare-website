@@ -408,4 +408,38 @@ describe("merging placements", () => {
       "Tavlan har inget boende som heter så."
     )
   })
+
+  it("knows nicknames and names linked by hand, and lists the rest", () => {
+    const table = tab([
+      ["FALSE", "Fjällgården 101", "4", "Bert", "Kungen", "stab"],
+      ["FALSE", "Fjällgården 102", "4", "Robn Berg", "Sam Nyberg", "?"],
+    ])
+    if (!table) throw new Error("no table")
+    const people = [
+      person(1, "Bertil “Bert” Ekström"),
+      person(2, "Kim Andersson"),
+      person(3, "Robin Berg"),
+      person(4, "Alex Lund"),
+    ]
+    const aliases = {
+      kungen: { id: 2, name: "Kungen" },
+      stab: { id: 0, name: "stab" },
+    }
+    const sheet = readPlacements(
+      placementRows(table).rows,
+      houses,
+      people,
+      aliases
+    )
+    expect([...sheet.placed].map(([id, at]) => [id, at.houseId])).toEqual([
+      [1, 1],
+      [2, 1],
+      [3, 2],
+    ])
+    // "stab" is set aside and "?" is staben's own: neither is listed.
+    expect(sheet.unknown).toEqual([
+      { tab: "Placeringar", row: 3, col: 5, name: "Sam Nyberg", hint: null },
+    ])
+    expect(sheet.notes.map((n) => [n.row, n.col])).toEqual([[3, 5]])
+  })
 })

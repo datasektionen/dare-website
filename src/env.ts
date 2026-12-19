@@ -18,14 +18,6 @@ const envSchema = z.object({
    * avatars fall back to initials.
    */
   SSO_API_URL: z.url().optional(),
-  /**
-   * Shared with the script in staben's Google Sheet (Boende's live sync).
-   * Unset (or too short to be a real token) turns the sync off.
-   */
-  BOENDE_SHEET_TOKEN: z
-    .string()
-    .optional()
-    .transform((v) => (v && v.trim().length >= 32 ? v.trim() : undefined)),
   /** `permissions` returns the user's Hive permissions in the `dare` system. */
   OIDC_SCOPES: z.string().default("openid profile email permissions"),
 })

@@ -32,7 +32,6 @@ job "dare" {
 DATABASE_URL=postgres://dare:{{ .db_password }}@postgres.dsekt.internal:5432/dare
 SESSION_SECRET={{ .session_secret }}
 OIDC_CLIENT_SECRET={{ .oidc_client_secret }}
-{{ with .boende_sheet_token }}BOENDE_SHEET_TOKEN={{ . }}{{ end }}
 {{ end }}
 PORT={{ env "NOMAD_PORT_http" }}
 NODE_ENV=production

@@ -1,3 +1,4 @@
+import { randomBytes, timingSafeEqual } from "node:crypto"
 import { asc, eq, inArray } from "drizzle-orm"
 import { db } from "@/db"
 import {
@@ -7,7 +8,7 @@ import {
   housingSheet,
 } from "@/db/schema"
 import { broadcast, record, toPerson } from "./board.server"
-import { listNames } from "./names"
+import { listNames, normalizeName } from "./names"
 import { importRows, lockPlacement } from "./ops.server"
 import {
   changedRows,
@@ -18,7 +19,9 @@ import {
   placementWrites,
   readPlacements,
   readTab,
+  type SheetAliases,
   type SheetKind,
+  type SheetName,
   type SheetNote,
   type SheetTab,
   type SheetTable,
@@ -38,6 +41,11 @@ import type { Actor } from "./types"
  */
 
 const SHEET: Actor = { kthid: "kalkylarket", name: "Kalkylarket" }
+
+/** The link with the sheet: the script's token, made on the board. */
+type SheetLink = { token: string; by: string; at: string }
+/** How the last sync went, for the board. */
+export type SheetStatus = { at: string; report: string[]; unknown: SheetName[] }
 
 export type SyncResult = {
   writes: SheetWrite[]
@@ -61,6 +69,80 @@ async function loadState() {
   return new Map(rows.map((r) => [r.key, r.state]))
 }
 
+async function readState<T>(key: string) {
+  const [row] = await db
+    .select({ state: housingSheet.state })
+    .from(housingSheet)
+    .where(eq(housingSheet.key, key))
+  return (row?.state ?? null) as T | null
+}
+
+/** Whether a request carries the script's token (none made: never). */
+export async function sheetAllowed(header: string | null) {
+  const link = await readState<SheetLink>("link")
+  if (!link?.token) return null
+  const given = Buffer.from(header?.replace(/^Bearer\s+/i, "") ?? "")
+  const wanted = Buffer.from(link.token)
+  return given.length === wanted.length && timingSafeEqual(given, wanted)
+}
+
+/** The sheet's link and last sync, for the Synka kalkylark dialog. */
+export async function sheetInfo() {
+  const state = await loadState()
+  const link = state.get("link") as SheetLink | undefined
+  const status = state.get("status") as SheetStatus | undefined
+  const aliases = (state.get("aliases") ?? {}) as SheetAliases
+  return {
+    token: link?.token ?? null,
+    at: status?.at ?? null,
+    report: status?.report ?? [],
+    unknown: status?.unknown ?? [],
+    aliases: Object.values(aliases),
+  }
+}
+
+/** Makes the script's token, or keeps the one there is. */
+export async function linkSheet(actor: Actor) {
+  const link = await readState<SheetLink>("link")
+  if (link?.token) return link.token
+  const token = randomBytes(32).toString("hex")
+  await saveState("link", {
+    token,
+    by: actor.name,
+    at: new Date().toISOString(),
+  })
+  return token
+}
+
+/** Stops the sync: the script's token no longer works. */
+export async function unlinkSheet() {
+  await db.delete(housingSheet).where(eq(housingSheet.key, "link"))
+}
+
+/**
+ * Links a name in the sheet to a person (0: not a person), or forgets the
+ * link (null). It's used from the next sync on.
+ */
+export function setSheetAlias(name: string, personId: number | null) {
+  const run = queue.then(async () => {
+    const key = normalizeName(name)
+    if (!key) return
+    const aliases = (await readState<SheetAliases>("aliases")) ?? {}
+    if (personId === null) delete aliases[key]
+    else aliases[key] = { id: personId, name: name.trim() }
+    await saveState("aliases", aliases)
+    // Off the list straight away, rather than at the next sync.
+    const status = await readState<SheetStatus>("status")
+    if (status && personId !== null)
+      await saveState("status", {
+        ...status,
+        unknown: status.unknown.filter((u) => normalizeName(u.name) !== key),
+      })
+  })
+  queue = run.catch(() => {})
+  return run
+}
+
 async function saveState(key: string, state: Record<string, unknown>) {
   await db
     .insert(housingSheet)
@@ -82,9 +164,11 @@ async function sync(tabs: SheetTab[]): Promise<SyncResult> {
     used[table.tab] = table.kind
   }
   const state = await loadState()
+  const aliases = (state.get("aliases") ?? {}) as SheetAliases
   const report: string[] = []
   const notes: SheetNote[] = []
   const writes: SheetWrite[] = []
+  const unknown: SheetName[] = []
 
   for (const kind of ["houses", "people", "responses"] as ImportKind[]) {
     const table = tables.get(kind)
@@ -112,8 +196,9 @@ async function sync(tabs: SheetTab[]): Promise<SyncResult> {
           respondedAt: housingPeople.respondedAt,
         })
         .from(housingPeople)
-      const linked = linkRows(table, columns, changed, people)
+      const linked = linkRows(table, columns, changed, people, aliases)
       notes.push(...linked.notes)
+      unknown.push(...linked.unknown)
       // Rows left out (with a note) are tried again next time.
       changed = changed.filter((_, i) => linked.links[i] !== "skip")
       links = linked.links.filter((l) => l !== "skip")
@@ -143,10 +228,12 @@ async function sync(tabs: SheetTab[]): Promise<SyncResult> {
   if (placements) {
     const placed = await syncPlacements(
       placements,
-      (state.get("placements") ?? null) as PlacementState | null
+      (state.get("placements") ?? null) as PlacementState | null,
+      aliases
     )
     writes.push(...placed.writes)
     notes.push(...placed.notes)
+    unknown.push(...placed.unknown)
     report.push(...placed.report)
   }
 
@@ -159,22 +246,39 @@ async function sync(tabs: SheetTab[]): Promise<SyncResult> {
         houseId: housingPeople.houseId,
       })
       .from(housingPeople)
-    writes.push(...placedWrites(people, everyone))
+    writes.push(...placedWrites(people, everyone, aliases))
   }
 
-  await saveState("status", {
+  // Each name once, where it first shows.
+  const seen = new Set<string>()
+  const status: SheetStatus = {
     at: new Date().toISOString(),
     report,
-    notes: notes.length,
-  })
+    unknown: unknown.filter((u) => {
+      const key = normalizeName(u.name)
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    }),
+  }
+  await saveState("status", status)
   return { writes, notes, tabs: used, report }
 }
 
-async function syncPlacements(table: SheetTable, state: PlacementState | null) {
+async function syncPlacements(
+  table: SheetTable,
+  state: PlacementState | null,
+  aliases: SheetAliases
+) {
   const report: string[] = []
   const { rows, houseCol, personCols } = placementRows(table)
   if (houseCol < 0 || !personCols.length)
-    return { writes: [], notes: [], report: [`${table.tab}: okänd form`] }
+    return {
+      writes: [],
+      notes: [],
+      unknown: [],
+      report: [`${table.tab}: okänd form`],
+    }
   const houses = await db
     .select({
       id: housingHouses.id,
@@ -193,7 +297,7 @@ async function syncPlacements(table: SheetTable, state: PlacementState | null) {
       .from(housingPeople)
       .orderBy(asc(housingPeople.placedAt), asc(housingPeople.id))
   const before = await readPeople()
-  const sheet = readPlacements(rows, houses, before)
+  const sheet = readPlacements(rows, houses, before, aliases)
   const moves = sheetMoves(sheet, before, state)
   if (moves.size) {
     const moved = await applyMoves(moves, houses)
@@ -214,7 +318,12 @@ async function syncPlacements(table: SheetTable, state: PlacementState | null) {
   if (plan.writes.length)
     report.push(`${table.tab}: skriver ${plan.writes.length} rutor från tavlan`)
   await saveState("placements", plan.state)
-  return { writes: plan.writes, notes: [...sheet.notes, ...plan.notes], report }
+  return {
+    writes: plan.writes,
+    notes: [...sheet.notes, ...plan.notes],
+    unknown: sheet.unknown,
+    report,
+  }
 }
 
 /** Moves people where the sheet says, one logged move per house. */

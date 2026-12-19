@@ -40,6 +40,21 @@ describe("nameScore", () => {
     expect(nameScore("Gustav Nordgen", "Gustav Nordgren")).toBeGreaterThan(0.85)
   })
 
+  it("knows people by their nickname, with or without the rest", () => {
+    expect(nameScore("Bert", "Bertil “Bert” Ekström")).toBeGreaterThan(0.85)
+    expect(nameScore("Bert Ekström", "Bertil “Bert” Ekström")).toBeGreaterThan(
+      0.85
+    )
+    expect(nameScore("Bert", "Bertil (Bert) Ekström")).toBeGreaterThan(0.85)
+    expect(
+      nameScore("Bertil Ekström", "Bertil (Bert) Ekström")
+    ).toBeGreaterThan(0.9)
+    expect(
+      nameScore("Bertil Ekström", "Bertil Kungen Ekström")
+    ).toBeGreaterThan(0.9)
+    expect(nameScore("Bertil", "Bertil “Bert” Ekström")).toBeLessThan(0.85)
+  })
+
   it("is a decent guess for a first name and initial", () => {
     const score = nameScore("Josefin J", "Josefin Jonsson")
     expect(score).toBeGreaterThanOrEqual(0.8)
